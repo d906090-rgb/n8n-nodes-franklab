@@ -12,7 +12,7 @@ test('unified FrankLab node exposes every registry module as a top-level resourc
 	const resourceValues = resourceProp.options.map((option) => option.value).sort();
 	const registryModules = Object.keys(registry.MODULE_OPERATIONS).sort();
 	assert.deepEqual(resourceValues, registryModules, 'resource dropdown must equal registry MODULE_OPERATIONS keys');
-	assert.equal(resourceValues.length, 30);
+	assert.equal(resourceValues.length, 31);
 });
 
 test('every resource operation dropdown exactly matches its registry module operations', () => {

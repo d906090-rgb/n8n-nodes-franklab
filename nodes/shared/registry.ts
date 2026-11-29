@@ -26,6 +26,7 @@ export type FrankLabModule =
 	| 'hotCoffe'
 	| 'social'
 	| 'flux'
+	| 'magi2'
 	| 'narezka'
 	| 'variantPack'
 	| 'heygenAgent';
@@ -992,6 +993,12 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'flux.imageAvailability': jobsEndpoint('flux', 'imageAvailability', 'GET', '/franklab/jobs/bfl/images/availability', 'BFL image availability probe', { costFields: [], routeFamily: 'franklab-flux' }),
 	'flux.imageStatus': jobsEndpoint('flux', 'imageStatus', 'GET', '/franklab/jobs/bfl/images/:taskId', 'taskId UUID path parameter', { routeFamily: 'franklab-flux' }),
 
+	// MAGI-2 — 1080p video generation with synchronized audio (4-30s, 3 modes).
+	'magi2.videoQuote': jobsEndpoint('magi2', 'videoQuote', 'POST', '/franklab/jobs/magi2/videos/quote', 'closed { request } MAGI-2 video quote payload', { costFields: [], routeFamily: 'franklab-magi2' }),
+	'magi2.videoSubmit': jobsEndpoint('magi2', 'videoSubmit', 'POST', '/franklab/jobs/magi2/videos', 'closed { request, idempotencyKey, acceptedMaxFranks } MAGI-2 video submit payload', { routeFamily: 'franklab-magi2' }),
+	'magi2.videoAvailability': jobsEndpoint('magi2', 'videoAvailability', 'GET', '/franklab/jobs/magi2/videos/availability', 'MAGI-2 video availability probe', { costFields: [], routeFamily: 'franklab-magi2' }),
+	'magi2.videoStatus': jobsEndpoint('magi2', 'videoStatus', 'GET', '/franklab/jobs/magi2/videos/:taskId', 'taskId UUID path parameter', { routeFamily: 'franklab-magi2' }),
+
 	// NAREZKA — Smart video clipping & compilation.
 	'narezka.submit': jobsEndpoint('narezka', 'submit', 'POST', '/franklab/jobs/clips', 'closed clips/compilation submit payload + Idempotency-Key header', { idempotencyHeader: true, routeFamily: 'franklab-narezka' }),
 	'narezka.estimate': jobsEndpoint('narezka', 'estimate', 'POST', '/franklab/jobs/clips/estimate', 'closed clips/compilation estimate payload', { costFields: [], routeFamily: 'franklab-narezka' }),
@@ -1222,6 +1229,7 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 		'imageAvailability',
 		'imageStatus',
 	],
+	magi2: ['videoQuote', 'videoSubmit', 'videoAvailability', 'videoStatus'],
 	narezka: ['submit', 'estimate', 'getStatus', 'importSource', 'getImportStatus'],
 	variantPack: ['create', 'getStatus', 'estimate', 'listBrands', 'listLibraryVideos'],
 	heygenAgent: [

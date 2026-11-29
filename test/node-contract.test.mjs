@@ -885,4 +885,101 @@ test('jupiter omniImage builds canonical Kling 4.0 Image Standard and Long paylo
 	assert.equal(legacy.kling4_long_skill, undefined);
 });
 
+test('magi2 builds canonical payloads for all 3 modes, preserves seed 0, auto-quotes, and blocks SSRF URLs', async () => {
+	const { FrankLab } = await import('../dist/nodes/FrankLab/FrankLab.node.js');
+	const node = new FrankLab();
+	const calls = [];
+	const mockResponse = (method, url, body) => {
+		calls.push({ method, url, body });
+		if (url.endsWith('/franklab/jobs/magi2/videos/quote')) {
+			return { success: true, data: { mode: body.request.video_generation_mode, cost_unit: 'per_second', estimated_cost_franks: 104.92 } };
+		}
+		return { success: true, data: { taskId: '11111111-1111-4111-8111-111111111111', status: 'reserved' } };
+	};
+	const makeContext = (params) => ({
+		getInputData: () => [{ json: {} }],
+		getCredentials: async () => ({ baseUrl: 'https://apergrex.ru', apiKey: 'flk_test' }),
+		getNode: () => ({ name: 'FrankLab' }),
+		continueOnFail: () => false,
+		getNodeParameter: (name, _index, fallback) => (name in params ? params[name] : fallback),
+		helpers: {
+			httpRequest: async (opts) => ({
+				statusCode: opts.url.endsWith('/franklab/jobs/magi2/videos') ? 202 : 200,
+				headers: {},
+				body: mockResponse(opts.method, opts.url, opts.body),
+			}),
+		},
+	});
+
+	await node.execute.call(
+		makeContext({
+			resource: 'magi2',
+			operation: 'videoSubmit',
+			videoMode: 'text_to_video',
+			prompt: 'A quiet lake at sunrise',
+			duration: 5,
+			aspect_ratio: '21:9',
+			generateAudio: true,
+			seed: '0',
+			waitForCompletion: false,
+		}),
+	);
+	assert.equal(calls.length, 2);
+	assert.equal(calls[0].url, 'https://apergrex.ru/franklab/api/franklab/jobs/magi2/videos/quote');
+	assert.equal(calls[1].body.acceptedMaxFranks, 104.92);
+	assert.equal(calls[1].body.request.seed, 0);
+	assert.equal(calls[1].body.request.aspect_ratio, '21:9');
+
+	calls.length = 0;
+	await node.execute.call(
+		makeContext({
+			resource: 'magi2',
+			operation: 'videoQuote',
+			videoMode: 'first_frame_image_to_video',
+			prompt: 'Camera pushes in smoothly',
+			duration: 6,
+			aspect_ratio: 'auto',
+			generateAudio: false,
+			firstFrameUrl: 'https://cdn.example.com/first.jpg',
+			lastFrameUrl: 'https://cdn.example.com/last.jpg',
+		}),
+	);
+	assert.equal(calls[0].body.request.aspect_ratio, undefined);
+	assert.deepEqual(calls[0].body.request.image_urls, ['https://cdn.example.com/first.jpg']);
+	assert.equal(calls[0].body.request.last_frame_url, 'https://cdn.example.com/last.jpg');
+	assert.equal(calls[0].body.request.generate_audio, false);
+
+	calls.length = 0;
+	await node.execute.call(
+		makeContext({
+			resource: 'magi2',
+			operation: 'videoQuote',
+			videoMode: 'reference_to_video',
+			prompt: 'Combine subject and ambience',
+			duration: 10,
+			aspect_ratio: '16:9',
+			imageUrls: 'https://cdn.example.com/a.jpg, https://cdn.example.com/b.png',
+			videoUrls: 'https://cdn.example.com/motion.mp4',
+			audioUrls: 'https://cdn.example.com/ambience.wav',
+		}),
+	);
+	assert.deepEqual(calls[0].body.request.image_urls, ['https://cdn.example.com/a.jpg', 'https://cdn.example.com/b.png']);
+	assert.deepEqual(calls[0].body.request.video_urls, ['https://cdn.example.com/motion.mp4']);
+	assert.deepEqual(calls[0].body.request.audio_urls, ['https://cdn.example.com/ambience.wav']);
+
+	await assert.rejects(
+		() =>
+			node.execute.call(
+				makeContext({
+					resource: 'magi2',
+					operation: 'videoQuote',
+					videoMode: 'first_frame_image_to_video',
+					prompt: 'Blocked loopback',
+					firstFrameUrl: 'http://127.0.0.1/private.jpg',
+				}),
+			),
+		/Local media URLs are not allowed/,
+	);
+});
+
 
