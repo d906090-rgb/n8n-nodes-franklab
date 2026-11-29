@@ -272,3 +272,14 @@ test('redaction removes auth headers and secret-like nested fields', () => {
 	assert.equal(output.body.nested.token, '[redacted]');
 	assert.equal(output.body.nested.publicValue, 'ok');
 });
+
+test('registry exposes MAGI-2 video generation operations', () => {
+	assert.deepEqual(
+		registry.MODULE_OPERATIONS.magi2.sort(),
+		['videoAvailability', 'videoQuote', 'videoStatus', 'videoSubmit'],
+	);
+	assert.equal(registry.getEndpoint('magi2.videoSubmit').path, '/franklab/jobs/magi2/videos');
+	assert.equal(registry.getEndpoint('magi2.videoQuote').path, '/franklab/jobs/magi2/videos/quote');
+	assert.equal(registry.getEndpoint('magi2.videoStatus').path, '/franklab/jobs/magi2/videos/:taskId');
+	assert.equal(registry.getEndpoint('magi2.videoAvailability').path, '/franklab/jobs/magi2/videos/availability');
+});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (2026-11-29)
+
+MAGI-2 video generation resource (`magi2`):
+
+- **MAGI-2 (`videoSubmit`, `videoQuote`, `videoStatus`, `videoAvailability`)**: added `POST/GET /franklab/jobs/magi2/videos(/quote|/availability|/:taskId)` supporting all three MAGI-2 modes (`text_to_video`, `first_frame_image_to_video`, `reference_to_video`), 1080p MP4 output, 4-30s integer durations, synchronized native audio toggle (`generate_audio`), explicit `seed` (`0-2147483647`), first/last frame URLs, multimodal references (`image_urls` 1-10, `video_urls` 1-5, `audio_urls` 1-5), auto-quoted `acceptedMaxFranks`, and `Wait for Completion` polling.
+
 ## 0.5.1 (2026-11-28)
 
 n8n Verified Community Node English-only compliance:

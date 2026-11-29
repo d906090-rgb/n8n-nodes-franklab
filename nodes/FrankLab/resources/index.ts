@@ -12,6 +12,7 @@ import { hotCoffeResource } from './hotCoffe';
 import { jupiterResource } from './jupiter';
 import { kleyResource } from './kley';
 import { kusokResource } from './kusok';
+import { magi2Resource } from './magi2';
 import { marsResource } from './mars';
 import { mercuryResource } from './mercury';
 import { minimaxResource } from './minimax';
@@ -45,6 +46,7 @@ export const FRANKLAB_RESOURCES: readonly FrankLabResourceDefinition[] = [
 	jupiterResource,
 	kleyResource,
 	kusokResource,
+	magi2Resource,
 	marsResource,
 	mercuryResource,
 	minimaxResource,
