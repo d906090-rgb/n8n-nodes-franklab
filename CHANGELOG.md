@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-04)
+
+- Added Seed Audio 1.5 to VOLNA for text generation, multimodal references, track separation and video dubbing. The task result includes available audio tracks, video and subtitles.
+
 ## 0.6.0 (2026-11-29)
 
 MAGI-2 video generation resource (`magi2`):

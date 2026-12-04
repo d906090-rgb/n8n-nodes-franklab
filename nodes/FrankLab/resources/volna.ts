@@ -1,4 +1,9 @@
+import type { INodeProperties } from 'n8n-workflow';
 import type { FrankLabResourceDefinition } from './types';
+
+function seed15Display(...modes: string[]): INodeProperties['displayOptions'] {
+	return { show: { operation: ['seedAudio15'], ...(modes.length ? { seed15Mode: modes } : {}) } };
+}
 
 export const volnaResource: FrankLabResourceDefinition = {
 	moduleName: 'volna',
@@ -101,6 +106,11 @@ export const volnaResource: FrankLabResourceDefinition = {
 		action: "Generate audio with byte plus seed audio 1 0"
 	},
 	{
+		name: "Seed Audio 1.5",
+		value: "seedAudio15",
+		action: "Generate or separate audio tracks"
+	},
+	{
 		name: "Sound Effect",
 		value: "soundEffect",
 		action: "Sound effect an audio"
@@ -158,6 +168,68 @@ export const volnaResource: FrankLabResourceDefinition = {
 		],
 	},
 	fields: [
+	{
+		displayName: 'Audio Task',
+		name: 'seed15Mode',
+		type: 'options',
+		default: 'text',
+		displayOptions: seed15Display(),
+		options: [
+			{ name: 'Audio From References', value: 'reference' },
+			{ name: 'Audio From Text', value: 'text' },
+			{ name: 'Native Content in Additional JSON', value: 'native' },
+			{ name: 'Separate Audio Tracks', value: 'separation' },
+			{ name: 'Translate and Dub Video', value: 'dubbing' },
+		],
+	},
+	{
+		displayName: 'Prompt', name: 'seed15Prompt', type: 'string', default: '', required: true,
+		typeOptions: { rows: 4 }, displayOptions: seed15Display('text', 'reference', 'separation'),
+		description: 'Describe the audio to generate or the tracks to separate',
+	},
+	{
+		displayName: 'Reference Audio URLs', name: 'seed15AudioRefs', type: 'string', default: [],
+		typeOptions: { multipleValues: true }, displayOptions: seed15Display('reference'),
+		description: 'Up to six reference clips, supplied as public HTTPS URLs',
+	},
+	{
+		displayName: 'Reference Image URL', name: 'seed15Image', type: 'string', default: '',
+		displayOptions: seed15Display('reference'), description: 'Use an image alone with the prompt',
+	},
+	{
+		displayName: 'Video URL', name: 'seed15Video', type: 'string', default: '',
+		displayOptions: seed15Display('reference', 'dubbing'),
+	},
+	{
+		displayName: 'Source Audio URL', name: 'seed15Separate', type: 'string', default: '', required: true,
+		displayOptions: seed15Display('separation'),
+	},
+	{
+		displayName: 'Target Language', name: 'seed15Language', type: 'string', default: 'en', required: true,
+		displayOptions: seed15Display('dubbing'), description: 'Language code such as en, ru, es-ES, or pt-BR',
+	},
+	{
+		displayName: 'Audio Format', name: 'seed15Format', type: 'options', default: '',
+		displayOptions: seed15Display(),
+		options: [
+			{ name: 'MP3', value: 'mp3' }, { name: 'Ogg Opus', value: 'ogg_opus' },
+			{ name: 'PCM', value: 'pcm' },
+			{ name: 'Use Additional JSON or Default (WAV)', value: '' },
+			{ name: 'WAV', value: 'wav' },
+		],
+	},
+	{
+		displayName: 'Additional Files', name: 'seed15Include', type: 'multiOptions', default: [],
+		displayOptions: seed15Display('text', 'reference', 'dubbing', 'native'),
+		options: [
+			{ name: 'Dubbed or Reference Video', value: 'video_url' },
+			{ name: 'Generated Subtitles (JSONL)', value: 'subtitles.jsonl' },
+			{ name: 'Generated Subtitles (SRT)', value: 'subtitles.srt' },
+			{ name: 'Source Subtitles (JSONL)', value: 'subtitles_source.jsonl' },
+			{ name: 'Source Subtitles (SRT)', value: 'subtitles_source.srt' },
+		],
+		description: 'Video requires a video input. Source subtitles require dubbing.',
+	},
 	{
 		displayName: "Text",
 		name: "text",

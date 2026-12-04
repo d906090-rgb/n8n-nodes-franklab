@@ -184,7 +184,9 @@ Expand any domain below for module-level operation details:
 <summary><strong>3. Voice, Music, Dubbing &amp; Text (VOLNA · ORKESTR · NEPTUNE · PLUTO · DOLA)</strong></summary>
 
 ### VOLNA
-- Text-to-speech, dialogue TTS, turbo TTS, ElevenLabs v4 / v4 Turbo, Google Gemini 3.1 & 3.8 TTS, BytePlus Seed Audio 1.0, xAI Grok TTS/STT, Google Gemini 3.5 STT, sound effects, audio isolation, voice clone, voice design, dubbing, and voice/model/usage lookups.
+- Text-to-speech, dialogue TTS, turbo TTS, ElevenLabs v4 / v4 Turbo, Google Gemini 3.1 & 3.8 TTS, BytePlus Seed Audio 1.0 and 1.5 (text, references, track separation, video dubbing), xAI Grok TTS/STT, Google Gemini 3.5 STT, sound effects, audio isolation, voice clone, voice design, dubbing, and voice/model/usage lookups.
+
+For Seed Audio 1.5, choose an audio task and enter its prompt or public HTTPS media URLs. Use **Additional JSON** for audio configuration, watermarking, a dubbing glossary or custom subtitles. Select **Native Content in Additional JSON** to supply the full content array. Submission returns a task ID. Use **Wait for Completion** or **Get Task** to read the media. If the wait expires, use the returned task ID to resume checking. The primary track is available in `audioUrl`. The `task_result` object contains `audios`, `videos`, `subtitles`, and `subtitles_source`.
 
 ### ORKESTR
 - V1 (Suno envelope) and V2 (`Wait for Completion`-capable): music generation, extend, upload cover/extend, add instrumental/vocals, replace section, mashup, lyrics & timestamped lyrics, vocal separation, MIDI & WAV conversion, music video, cover image, style boost, persona, and Google Lyria music.
@@ -294,6 +296,8 @@ npm run scan
 ---
 
 ## Version History
+
+- **`0.7.0`** adds Seed Audio 1.5 to VOLNA. Generate audio from text and media references, separate a mix into named tracks, or dub a video.
 
 - **`0.6.0`**: Added the `MAGI-2` resource (`videoSubmit`, `videoQuote`, `videoStatus`, `videoAvailability`) covering `text_to_video`, `first_frame_image_to_video`, and multimodal `reference_to_video` (images, videos, audio) with 4-30s 1080p native-audio output, explicit `seed`, and auto-quoted `acceptedMaxFranks`.
 - **`0.5.1`**: Translated remaining non-English source comments in `nodes/shared/registry.ts` and voiceover sample text in `examples/ai-voiceover-video-assembly.workflow.json` to English for n8n Verified Community Node compliance, and added a test guard enforcing English-only Latin script across repository and package files.
