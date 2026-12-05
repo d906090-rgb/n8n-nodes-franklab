@@ -3,7 +3,10 @@ import type { FrankLabResourceDefinition } from './types';
 export const minimaxResource: FrankLabResourceDefinition = {
 	moduleName: 'minimax',
 	displayName: 'MiniMax',
-	statusOperation: "getTask",
+	statusOperation: {
+		default: 'getTask',
+		h3Highspeed: 'getH3HighspeedStatus',
+	},
 	operationProperty: {
 		displayName: 'Operation',
 		name: 'operation',
@@ -16,6 +19,16 @@ export const minimaxResource: FrankLabResourceDefinition = {
 		name: "Create Video",
 		value: "createVideo",
 		action: "Submit a mini max h3 video task"
+	},
+	{
+		name: "Create Video (H3 Highspeed)",
+		value: "h3Highspeed",
+		action: "Submit a minimax h3 highspeed video task"
+	},
+	{
+		name: "Get H3 Highspeed Status",
+		value: "getH3HighspeedStatus",
+		action: "Get a minimax h3 highspeed task status"
 	},
 	{
 		name: "Get Task",
@@ -52,7 +65,8 @@ export const minimaxResource: FrankLabResourceDefinition = {
 		displayOptions: {
 			show: {
 				operation: [
-					"createVideo"
+					"createVideo",
+					"h3Highspeed"
 				]
 			}
 		}
@@ -126,6 +140,18 @@ export const minimaxResource: FrankLabResourceDefinition = {
 		}
 	},
 	{
+		displayName: "Highspeed Resolution",
+		name: "resolution",
+		type: "options",
+		noDataExpression: true,
+		default: "768P",
+		options: [
+			{ name: "480P", value: "480P", action: "Render at 480P" },
+			{ name: "768P", value: "768P", action: "Render at 768P" }
+		],
+		displayOptions: { show: { operation: ["h3Highspeed"] } }
+	},
+	{
 		displayName: "Duration",
 		name: "duration",
 		type: "number",
@@ -135,10 +161,27 @@ export const minimaxResource: FrankLabResourceDefinition = {
 		displayOptions: {
 			show: {
 				operation: [
-					"createVideo"
+					"createVideo",
+					"h3Highspeed"
 				]
 			}
 		}
+	},
+	{
+		displayName: "Aspect Ratio",
+		name: "aspect_ratio",
+		type: "string",
+		default: "",
+		description: "Optional aspect ratio for H3 Highspeed, for example 16:9",
+		displayOptions: { show: { operation: ["h3Highspeed"] } }
+	},
+	{
+		displayName: "Reference Image URL",
+		name: "image_url",
+		type: "string",
+		default: "",
+		description: "Optional public http(s) image URL for H3 Highspeed (pass image_urls, videos, or sounds in Additional JSON for multi-ref)",
+		displayOptions: { show: { operation: ["h3Highspeed"] } }
 	},
 	{
 		displayName: "Ratio",

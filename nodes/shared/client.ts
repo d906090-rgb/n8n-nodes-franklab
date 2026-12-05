@@ -69,6 +69,7 @@ export interface PollOptions {
 	delayMs?: number;
 	maxAttempts?: number;
 	pollInput?: RequestBody;
+	returnPendingOnTimeout?: boolean;
 }
 
 export interface FrankLabClient {
@@ -143,6 +144,9 @@ export function createFrankLabClient(options: FrankLabClientOptions): FrankLabCl
 				}
 			}
 
+			if (pollOptions.returnPendingOnTimeout) {
+				return { ...lastResult, taskId, pollExpired: true };
+			}
 			throw new Error(`FrankLab task did not finish within ${maxAttempts} polling attempts`);
 		},
 	};
@@ -219,7 +223,7 @@ function buildBody(endpoint: EndpointDefinition, input: RequestBody): RequestBod
 	}
 
 	const operation = defaultBodyOperation(endpoint.endpointId);
-	if (operation && !body.operation) {
+	if (operation && (!body.operation || endpoint.endpointId === 'volna.seedAudio15')) {
 		body.operation = operation;
 	}
 
@@ -233,6 +237,40 @@ function buildBody(endpoint: EndpointDefinition, input: RequestBody): RequestBod
 			operation: typeof wrappedOperation === 'string' && wrappedOperation ? wrappedOperation : 'generate',
 			payload,
 		};
+	}
+
+	if (endpoint.bodyTransform === 'mediaExtJobsEnvelope') {
+		const {
+			model: rawModel,
+			request: rawRequest,
+			idempotencyKey,
+			acceptedMaxFranks,
+			...rest
+		} = body;
+		const model = typeof rawModel === 'string' && rawModel.trim() ? rawModel.trim() : (endpoint.defaultModel ?? '');
+		const requestPayload: RequestBody = isRecord(rawRequest) ? { ...rawRequest } : { ...rest };
+		if (typeof requestPayload.image_url === 'string' && requestPayload.image_url.trim()) {
+			if (!Array.isArray(requestPayload.image_urls)) {
+				requestPayload.image_urls = [requestPayload.image_url.trim()];
+			}
+			delete requestPayload.image_url;
+		}
+		if (endpoint.endpointId === 'seedanceExt.createDraft') {
+			requestPayload.draft = true;
+		} else if (endpoint.endpointId === 'seedanceExt.finalizeDraft') {
+			delete requestPayload.draft;
+		}
+		const envelope: RequestBody = {
+			model,
+			request: requestPayload,
+		};
+		if (typeof idempotencyKey === 'string' && idempotencyKey.trim()) {
+			envelope.idempotencyKey = idempotencyKey.trim();
+		}
+		if (typeof acceptedMaxFranks === 'number' && Number.isFinite(acceptedMaxFranks)) {
+			envelope.acceptedMaxFranks = acceptedMaxFranks;
+		}
+		return envelope;
 	}
 
 	return body;
@@ -329,6 +367,8 @@ function extractOutput(endpoint: EndpointDefinition, body: unknown, input: Reque
 		firstUrlOrString(data, 'videos') ??
 		firstUrlOrString(result.task_result, 'videos') ??
 		firstUrlOrString(data.task_result, 'videos');
+	const seedAudioStatus = endpoint.endpointId === 'volna.getTask' && result.model_name === 'dola-seed-audio-1-5-261128';
+	const firstAudio = firstUrl(result.task_result, 'audios');
 	const preservedTopLevel = pickMediaAndMidjourneyFields(data, result);
 
 	return {
@@ -337,10 +377,10 @@ function extractOutput(endpoint: EndpointDefinition, body: unknown, input: Reque
 		...pickCostFields(data),
 		taskId,
 		status,
-		audioUrl: result.audioUrl ?? result.resultUrl ?? firstUrl(result.task_result, 'audios'),
+		audioUrl: seedAudioStatus ? firstAudio : result.audioUrl ?? result.resultUrl ?? firstAudio,
 		...(imageUrl !== undefined ? { imageUrl } : {}),
 		...(videoUrl !== undefined ? { videoUrl } : {}),
-		resultUrl: result.resultUrl ?? data.resultUrl ?? result.audioUrl ?? videoUrl ?? imageUrl ?? firstUrl(result.task_result, 'audios'),
+		resultUrl: seedAudioStatus ? firstAudio : result.resultUrl ?? data.resultUrl ?? result.audioUrl ?? videoUrl ?? imageUrl ?? firstAudio,
 		downloadUrl: result.downloadUrl ?? data.downloadUrl ?? nestedVideo?.download_url ?? nestedVideo?.downloadUrl,
 		error:
 			result.error ??
@@ -481,6 +521,8 @@ function defaultBodyOperation(endpointKey: string): string | null {
 			return 'google-3-8-flash-lite-tts';
 		case 'volna.seedAudio':
 			return 'seed-audio-1-0';
+		case 'volna.seedAudio15':
+			return 'seed-audio-1-5';
 		case 'volna.xaiTts':
 			return 'xai-text-to-speech';
 		case 'volna.xaiTranscribe':

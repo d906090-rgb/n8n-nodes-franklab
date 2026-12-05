@@ -273,6 +273,26 @@ test('redaction removes auth headers and secret-like nested fields', () => {
 	assert.equal(output.body.nested.publicValue, 'ok');
 });
 
+test('Extended image and video endpoints register with Bearer jobs routes and array URL SSRF checks', () => {
+	assert.equal(registry.getEndpoint('jupiter.viduImage').path, '/franklab/jobs/media-ext/images');
+	assert.equal(registry.getEndpoint('jupiter.viduImage').bodyTransform, 'mediaExtJobsEnvelope');
+	assert.equal(registry.getEndpoint('jupiter.getMediaExtImageStatus').path, '/franklab/jobs/media-ext/images/:taskId');
+	assert.equal(registry.getEndpoint('vidu.createVideo').path, '/franklab/jobs/media-ext/videos');
+	assert.equal(registry.getEndpoint('muse.createVideo').defaultModel, 'muse-video');
+	assert.equal(registry.getEndpoint('seedanceExt.createDraft').defaultModel, 'seedance-2-5');
+	assert.equal(registry.getEndpoint('veoLite.createVideo').defaultModel, 'veo3.1-lite');
+	assert.equal(registry.getEndpoint('minimax.h3Highspeed').defaultModel, 'MiniMax-H3-Highspeed');
+
+	assert.equal(
+		urls.validatePublicMediaUrlsInPayload({ image_urls: ['https://cdn.example.com/a.png'] }),
+		true,
+	);
+	assert.throws(
+		() => urls.validatePublicMediaUrlsInPayload({ image_urls: ['http://127.0.0.1/a.png'] }),
+		/payload\.image_urls\[0\]: Local media URLs are not allowed/,
+	);
+});
+
 test('registry exposes MAGI-2 video generation operations', () => {
 	assert.deepEqual(
 		registry.MODULE_OPERATIONS.magi2.sort(),

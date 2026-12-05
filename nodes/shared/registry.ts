@@ -29,7 +29,11 @@ export type FrankLabModule =
 	| 'magi2'
 	| 'narezka'
 	| 'variantPack'
-	| 'heygenAgent';
+	| 'heygenAgent'
+	| 'vidu'
+	| 'muse'
+	| 'seedanceExt'
+	| 'veoLite';
 export type AuthHeader = 'Authorization' | 'X-API-Key';
 export type HttpMethod = 'GET' | 'POST' | 'DELETE' | 'PATCH';
 export type ResponseEnvelope = 'successData' | 'codeData';
@@ -50,8 +54,10 @@ export interface EndpointDefinition {
 	outputExtractor: string;
 	costFields: readonly string[];
 	redactionFields: readonly string[];
-	/** Wraps the flat body as `{ operation, payload }` (make/orkestr v1 envelope). */
-	bodyTransform?: 'wrapOperationPayload';
+	/** Transforms the flat body before POST (`wrapOperationPayload` or `mediaExtJobsEnvelope`). */
+	bodyTransform?: 'wrapOperationPayload' | 'mediaExtJobsEnvelope';
+	/** Optional default model id for `mediaExtJobsEnvelope` endpoints. */
+	defaultModel?: string;
 	/** GET-only: input keys appended as query-string parameters. */
 	queryFields?: readonly string[];
 	/** Sends `Idempotency-Key` HTTP header from input.idempotencyKey / idempotency_key (stripped from body). */
@@ -92,7 +98,8 @@ function jobsEndpoint(
 		guard?: string;
 		outputExtractor?: string;
 		costFields?: readonly string[];
-		bodyTransform?: 'wrapOperationPayload';
+		bodyTransform?: 'wrapOperationPayload' | 'mediaExtJobsEnvelope';
+		defaultModel?: string;
 		queryFields?: readonly string[];
 		idempotencyHeader?: boolean;
 		routeFamily?: string;
@@ -115,6 +122,7 @@ function jobsEndpoint(
 		costFields: options.costFields ?? COST_FIELDS,
 		redactionFields: BEARER_REDACTION,
 		bodyTransform: options.bodyTransform,
+		defaultModel: options.defaultModel,
 		queryFields: options.queryFields,
 		idempotencyHeader: options.idempotencyHeader,
 	});
@@ -834,6 +842,18 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'minimax.listVideos': makeCapabilityEndpoint('minimax', 'franklab-minimax', 'listVideos', 'GET', '/make/minimax/videos', 'optional page_num and page_size query parameters', { guard: 'ApiKeyGuard + partner throttlers', outputExtractor: LIST_OUTPUT, costFields: [], queryFields: ['page_num', 'page_size'] }),
 	'minimax.taskAction': makeCapabilityEndpoint('minimax', 'franklab-minimax', 'taskAction', 'POST', '/make/minimax/videos/:taskId/action', 'taskId path parameter and action body', { guard: 'ApiKeyGuard + partner throttlers', costFields: [] }),
 	'minimax.idempotencyKey': makeCapabilityEndpoint('minimax', 'franklab-minimax', 'idempotencyKey', 'POST', '/make/minimax/idempotency-key', 'none', { guard: 'ApiKeyGuard + partner throttlers', outputExtractor: PROFILE_OUTPUT, costFields: [] }),
+	'minimax.h3Highspeed': jobsEndpoint('minimax', 'h3Highspeed', 'POST', '/franklab/jobs/media-ext/videos', 'Extended MiniMax H3 Highspeed video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'MiniMax-H3-Highspeed' }),
+	'minimax.getH3HighspeedStatus': jobsEndpoint('minimax', 'getH3HighspeedStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
+	'vidu.createVideo': jobsEndpoint('vidu', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Vidu video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'viduq4-preview' }),
+	'vidu.getStatus': jobsEndpoint('vidu', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
+	'muse.createVideo': jobsEndpoint('muse', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Muse video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'muse-video' }),
+	'muse.getStatus': jobsEndpoint('muse', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
+	'seedanceExt.createVideo': jobsEndpoint('seedanceExt', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5-flash' }),
+	'seedanceExt.createDraft': jobsEndpoint('seedanceExt', 'createDraft', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance 2.5 draft stage-1 payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5' }),
+	'seedanceExt.finalizeDraft': jobsEndpoint('seedanceExt', 'finalizeDraft', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance 2.5 draft stage-2 finalize payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5' }),
+	'seedanceExt.getStatus': jobsEndpoint('seedanceExt', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
+	'veoLite.createVideo': jobsEndpoint('veoLite', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Veo 3.1 Lite video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'veo3.1-lite' }),
+	'veoLite.getStatus': jobsEndpoint('veoLite', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
 	'dola.generate': makeCapabilityEndpoint('dola', 'franklab-dola', 'generate', 'POST', '/make/dola/generate', 'LLM prompt payload', { guard: 'DolaApiKeyGuard' }),
 	'dola.listModels': makeCapabilityEndpoint('dola', 'franklab-dola', 'listModels', 'GET', '/make/dola/models', 'none', { guard: 'DolaApiKeyGuard', outputExtractor: LIST_OUTPUT, costFields: [] }),
 	'dola.fileFromUrl': makeCapabilityEndpoint('dola', 'franklab-dola', 'fileFromUrl', 'POST', '/make/dola/files/from-url', 'public file URL payload', { guard: 'DolaApiKeyGuard', outputExtractor: PROFILE_OUTPUT, costFields: [] }),
@@ -933,6 +953,11 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'jupiter.getMidjourneyImageStatus': proxyV1Endpoint('jupiter', 'franklab-jupiter', 'getMidjourneyImageStatus', 'GET', '/v1/images/midjourney/:taskId', 'taskId path parameter'),
 	'jupiter.midjourneyVideo': proxyV1Endpoint('jupiter', 'franklab-jupiter', 'midjourneyVideo', 'POST', '/v1/videos/midjourney', 'Midjourney image-to-video operation payload'),
 	'jupiter.getMidjourneyVideoStatus': proxyV1Endpoint('jupiter', 'franklab-jupiter', 'getMidjourneyVideoStatus', 'GET', '/v1/videos/midjourney/:taskId', 'taskId path parameter'),
+	'jupiter.viduImage': jobsEndpoint('jupiter', 'viduImage', 'POST', '/franklab/jobs/media-ext/images', 'Extended Vidu image payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'viduq3-fast' }),
+	'jupiter.museImage': jobsEndpoint('jupiter', 'museImage', 'POST', '/franklab/jobs/media-ext/images', 'Extended Muse image payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'muse-image' }),
+	'jupiter.minimaxH3Image': jobsEndpoint('jupiter', 'minimaxH3Image', 'POST', '/franklab/jobs/media-ext/images', 'Extended MiniMax H3 image payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'minimax-h3-image' }),
+	'jupiter.klingImage4': jobsEndpoint('jupiter', 'klingImage4', 'POST', '/franklab/jobs/media-ext/images', 'Extended Kling Image 4.0 payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'kling-image-4.0' }),
+	'jupiter.getMediaExtImageStatus': jobsEndpoint('jupiter', 'getMediaExtImageStatus', 'GET', '/franklab/jobs/media-ext/images/:taskId', 'taskId path parameter'),
 
 	// SATURN — Make parity additions (video-extend, multi-image2video).
 	'saturn.videoExtend': proxyV1Endpoint('saturn', 'franklab-saturn', 'videoExtend', 'POST', '/v1/videos/video-extend', 'video extend payload'),
@@ -946,6 +971,7 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'volna.googleTts38': makeCapabilityEndpoint('volna', 'franklab-volna', 'googleTts38', 'POST', '/make/volna/tts', 'Gemini 3.8 TTS payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.googleTts38FlashLite': makeCapabilityEndpoint('volna', 'franklab-volna', 'googleTts38FlashLite', 'POST', '/make/volna/tts', 'Gemini 3.8 Flash Lite TTS payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.seedAudio': makeCapabilityEndpoint('volna', 'franklab-volna', 'seedAudio', 'POST', '/make/volna/tts', 'Seed Audio 1.0 text_prompt payload', { outputExtractor: VOLNA_OUTPUT }),
+	'volna.seedAudio15': makeCapabilityEndpoint('volna', 'franklab-volna', 'seedAudio15', 'POST', '/make/volna/tts', 'Seed Audio 1.5 content and audio options', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.xaiTts': makeCapabilityEndpoint('volna', 'franklab-volna', 'xaiTts', 'POST', '/make/volna/tts', 'xAI Grok text-to-speech payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.xaiTranscribe': makeCapabilityEndpoint('volna', 'franklab-volna', 'xaiTranscribe', 'POST', '/make/volna/tts', 'xAI Grok speech-to-text payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.googleTranscribe': makeCapabilityEndpoint('volna', 'franklab-volna', 'googleTranscribe', 'POST', '/make/volna/tts', 'Google Gemini 3.5 speech-to-text payload', { outputExtractor: VOLNA_OUTPUT }),
@@ -1045,6 +1071,7 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 		'googleTts38',
 		'googleTts38FlashLite',
 		'seedAudio',
+		'seedAudio15',
 		'xaiTts',
 		'transcribe',
 		'xaiTranscribe',
@@ -1128,6 +1155,11 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 		'getMidjourneyImageStatus',
 		'midjourneyVideo',
 		'getMidjourneyVideoStatus',
+		'viduImage',
+		'museImage',
+		'minimaxH3Image',
+		'klingImage4',
+		'getMediaExtImageStatus',
 	],
 	mars: ['textToVideo', 'imageToVideo', 'effects', 'motionControl', 'getTextStatus', 'getImageStatus', 'getEffectsStatus', 'getMotionStatus'],
 	saturn: [
@@ -1199,7 +1231,7 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 	moon: ['createVideo', 'estimate', 'getStatus'],
 	venus: ['avatarVideo', 'getStatus'],
 	x: ['imagineVideo', 'imagineImage', 'getVideoStatus', 'getImageStatus'],
-	minimax: ['createVideo', 'getTask', 'listVideos', 'taskAction', 'idempotencyKey'],
+	minimax: ['createVideo', 'getTask', 'listVideos', 'taskAction', 'idempotencyKey', 'h3Highspeed', 'getH3HighspeedStatus'],
 	dola: ['generate', 'listModels', 'fileFromUrl', 'listFiles', 'getFile', 'deleteFile', 'getTask'],
 	alibaba: ['generateImage', 'generateVideo', 'estimate', 'getStatus'],
 	social: [
@@ -1249,6 +1281,10 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 		'listBrandKits',
 		'listBrandGlossaries',
 	],
+	vidu: ['createVideo', 'getStatus'],
+	muse: ['createVideo', 'getStatus'],
+	seedanceExt: ['createVideo', 'createDraft', 'finalizeDraft', 'getStatus'],
+	veoLite: ['createVideo', 'getStatus'],
 };
 
 export function getEndpoint(key: string): EndpointDefinition {
