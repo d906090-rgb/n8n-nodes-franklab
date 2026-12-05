@@ -28,4 +28,4 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run scan
-      - run: npm publish --provenance --access public --loglevel=verbose
+      - run: npm publish --ignore-scripts --provenance --access public --loglevel=verbose
