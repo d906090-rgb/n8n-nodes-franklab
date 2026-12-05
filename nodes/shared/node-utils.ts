@@ -36,6 +36,8 @@ export const jobIdProperty: INodeProperties = {
 				'getGoogleSubVideoStatus',
 				'getGoogleSubImageStatus',
 				'getRecraftStatus',
+				'getMediaExtImageStatus',
+				'getH3HighspeedStatus',
 				'getGeminiStatus',
 				'getGptImageCodexStatus',
 				'getYouchuanImageStatus',
@@ -127,6 +129,8 @@ const READ_ONLY_OPERATIONS = [
 	'getGoogleSubVideoStatus',
 	'getGoogleSubImageStatus',
 	'getRecraftStatus',
+	'getMediaExtImageStatus',
+	'getH3HighspeedStatus',
 	'getAsyncTask',
 	'listFiles',
 	'getFile',
@@ -210,7 +214,12 @@ const NO_POLL_OPERATIONS = [
 const MODULE_EXACT_MEDIA_FIELDS: Partial<Record<FrankLabModule, readonly string[]>> = {
 	venus: ['image', 'sound_file'],
 	mars: ['image'],
-	jupiter: ['reference_images', 'sref', 'cref', 'oref'],
+	jupiter: ['reference_images', 'image_urls', 'sref', 'cref', 'oref'],
+	minimax: ['image_urls', 'videos', 'sounds'],
+	vidu: ['image_urls', 'reference_images'],
+	muse: ['image_urls'],
+	seedanceExt: ['image_urls', 'reference_images', 'videos', 'sounds'],
+	veoLite: ['image_urls', 'reference_images'],
 };
 
 export const waitProperty: INodeProperties = {
@@ -315,7 +324,12 @@ export async function executeFrankLabItem(
 		!READ_ONLY_OPERATIONS.includes(operation);
 	const taskId = typeof result.taskId === 'string' ? result.taskId : '';
 	const pollOperation = resolveStatusOperation(statusOperation, operation);
-	return shouldPoll && taskId && pollOperation ? await client.poll(keyFor(moduleName, pollOperation), taskId) : result;
+	if (!shouldPoll || !taskId || !pollOperation) return result;
+	const pollKey = keyFor(moduleName, pollOperation);
+	if (moduleName === 'volna' && operation === 'seedAudio15') {
+		return client.poll(pollKey, taskId, { returnPendingOnTimeout: true });
+	}
+	return client.poll(pollKey, taskId);
 }
 
 export async function executeFrankLabModule(
@@ -347,6 +361,9 @@ export async function executeFrankLabModule(
 
 export function buildPayload(context: IExecuteFunctions, itemIndex: number, moduleName: FrankLabModule, operation: string): Record<string, unknown> {
 	const payload = parsePayload(context.getNodeParameter('payloadJson', itemIndex, '{}') as string);
+	if (moduleName === 'volna' && operation === 'seedAudio15') {
+		return buildSeedAudio15Payload(context, itemIndex, payload);
+	}
 	const simpleFields = [
 		'imageUrl',
 		'videoUrl',
@@ -617,6 +634,29 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 		'direction',
 		'mask_url',
 		'batch_size',
+		'mediaExtModel',
+		'draft_task_id',
+		'generate_audio',
+		'return_last_frame',
+		'nsfw_check',
+		'watermark',
+		'aigc_watermark',
+		'disable_prompt_enhanced',
+		'output_compression',
+		'skill',
+		'length',
+		'style_reference_image_url',
+		'subject_reference_image_url',
+		'movement_amplitude',
+		'audio',
+		'bgm',
+		'off_peak',
+		'enhance_prompt',
+		'web_search',
+		'watermark_type',
+		'video_mode',
+		'generation_type',
+		'draft',
 	];
 
 	for (const field of simpleFields) {
@@ -636,7 +676,7 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 			const targetField =
 				field === 'operationName' || field === 'operationMode' || field === 'sampleOperation'
 					? 'operation'
-					: field === 'recraftModel'
+					: field === 'recraftModel' || field === 'mediaExtModel'
 						? 'model'
 						: field === 'pageToken'
 							? 'token'
@@ -778,6 +818,52 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 
 	validateModulePayload(moduleName, payload);
 
+	return payload;
+}
+
+function buildSeedAudio15Payload(context: IExecuteFunctions, index: number, payload: Record<string, unknown>) {
+	const field = (name: string, fallback: string | string[] = '') => context.getNodeParameter(name, index, fallback);
+	const mode = field('seed15Mode', 'text');
+	if (mode !== 'native') {
+		if (payload.content !== undefined) throw new Error('Select Native Content to supply content in Additional JSON');
+		const content: Record<string, unknown>[] = [];
+		const addMedia = (type: string, role: string, url: unknown) => content.push({ type, role, [type]: { url } });
+		if (mode !== 'dubbing') content.push({ type: 'text', text: field('seed15Prompt') });
+		switch (mode) {
+			case 'text':
+				break;
+			case 'reference': {
+				const audioRefs = field('seed15AudioRefs', []);
+				if (!Array.isArray(audioRefs)) throw new Error('Reference audio URLs must be a list');
+				for (const url of audioRefs) if (url) addMedia('audio_url', 'reference_audio', url);
+				const image = field('seed15Image');
+				const video = field('seed15Video');
+				if (image) addMedia('image_url', 'reference_image', image);
+				if (video) addMedia('video_url', 'reference_video', video);
+				if (content.length === 1) throw new Error('Add an audio, image, or video reference');
+				break;
+			}
+			case 'separation':
+				addMedia('audio_url', 'separate_audio', field('seed15Separate'));
+				break;
+			case 'dubbing': {
+				addMedia('video_url', 'dubbing_video', field('seed15Video'));
+				const config = payload.dubbing_config;
+				if (config !== undefined && (!config || typeof config !== 'object' || Array.isArray(config))) {
+					throw new Error('dubbing_config must be an object');
+				}
+				payload.dubbing_config = { ...config, target_language: field('seed15Language', 'en') };
+				break;
+			}
+			default: throw new Error('Unknown Seed Audio task');
+		}
+		payload.content = content;
+	}
+	const format = field('seed15Format');
+	if (format) payload.output_format = format;
+	const include = field('seed15Include', []);
+	if (Array.isArray(include) && include.length && mode !== 'separation') payload.include = include;
+	validateModulePayload('volna', payload);
 	return payload;
 }
 

@@ -12,7 +12,11 @@ export const jupiterResource: FrankLabResourceDefinition = {
 	youchuanImage: "getYouchuanImageStatus",
 	youchuanVideo: "getYouchuanVideoStatus",
 	midjourneyImage: "getMidjourneyImageStatus",
-	midjourneyVideo: "getMidjourneyVideoStatus"
+	midjourneyVideo: "getMidjourneyVideoStatus",
+	viduImage: "getMediaExtImageStatus",
+	museImage: "getMediaExtImageStatus",
+	minimaxH3Image: "getMediaExtImageStatus",
+	klingImage4: "getMediaExtImageStatus"
 },
 	operationProperty: {
 		displayName: 'Operation',
@@ -28,6 +32,11 @@ export const jupiterResource: FrankLabResourceDefinition = {
 		action: "Generate an image with gpt image 2 codex"
 	},
 	{
+		name: "Generate Image (Kling 4.0)",
+		value: "klingImage4",
+		action: "Generate an image with kling 4.0"
+	},
+	{
 		name: "Generate Image (Midjourney / Youchuan)",
 		value: "youchuanImage",
 		action: "Run a midjourney youchuan image operation"
@@ -36,6 +45,16 @@ export const jupiterResource: FrankLabResourceDefinition = {
 		name: "Generate Image (Midjourney)",
 		value: "midjourneyImage",
 		action: "Run a midjourney image operation"
+	},
+	{
+		name: "Generate Image (MiniMax H3)",
+		value: "minimaxH3Image",
+		action: "Generate an image with minimax h3"
+	},
+	{
+		name: "Generate Image (Muse)",
+		value: "museImage",
+		action: "Generate an image with muse"
 	},
 	{
 		name: "Generate Image (Nano Banana / Gemini)",
@@ -58,6 +77,11 @@ export const jupiterResource: FrankLabResourceDefinition = {
 		action: "Generate an image with seedream"
 	},
 	{
+		name: "Generate Image (Vidu)",
+		value: "viduImage",
+		action: "Generate an image with vidu"
+	},
+	{
 		name: "Generate Video (Midjourney / Youchuan)",
 		value: "youchuanVideo",
 		action: "Generate a midjourney youchuan video"
@@ -66,6 +90,11 @@ export const jupiterResource: FrankLabResourceDefinition = {
 		name: "Generate Video (Midjourney)",
 		value: "midjourneyVideo",
 		action: "Generate a midjourney video"
+	},
+	{
+		name: "Get Extended Image Status",
+		value: "getMediaExtImageStatus",
+		action: "Get an extended image task status"
 	},
 	{
 		name: "Get GPT Image 2 Status",
@@ -156,7 +185,11 @@ export const jupiterResource: FrankLabResourceDefinition = {
 					"omniImage",
 					"seedreamImage",
 					"geminiImage",
-					"gptImageCodex"
+					"gptImageCodex",
+					"viduImage",
+					"museImage",
+					"minimaxH3Image",
+					"klingImage4"
 				]
 			}
 		}
@@ -1264,6 +1297,64 @@ export const jupiterResource: FrankLabResourceDefinition = {
 				]
 			}
 		}
+	},
+	{
+		displayName: "Vidu Image Model",
+		name: "mediaExtModel",
+		type: "options",
+		noDataExpression: true,
+		default: "viduq3-fast",
+		options: [
+			{ name: "Vidu Image (Q2)", value: "vidu-image", action: "Use vidu-image" },
+			{ name: "Vidu Q2 Fast", value: "viduq2-fast", action: "Use viduq2-fast" },
+			{ name: "Vidu Q2 Pro", value: "viduq2-pro", action: "Use viduq2-pro" },
+			{ name: "Vidu Q3 Fast", value: "viduq3-fast", action: "Use viduq3-fast" }
+		],
+		displayOptions: { show: { operation: ["viduImage"] } }
+	},
+	{
+		displayName: "Kling Image Model",
+		name: "mediaExtModel",
+		type: "options",
+		noDataExpression: true,
+		default: "kling-image-4.0",
+		options: [
+			{ name: "Kling Image 4.0", value: "kling-image-4.0", action: "Use kling-image-4.0" },
+			{ name: "Kling Image 4.0 Long", value: "kling-image-4.0-long", action: "Use kling-image-4.0-long" }
+		],
+		displayOptions: { show: { operation: ["klingImage4"] } }
+	},
+	{
+		displayName: "Extended Resolution",
+		name: "resolution",
+		type: "string",
+		default: "",
+		description: "Optional resolution preset (1K, 2K, 4K)",
+		displayOptions: { show: { operation: ["viduImage", "minimaxH3Image", "klingImage4"] } }
+	},
+	{
+		displayName: "Extended Size / Aspect Ratio",
+		name: "size",
+		type: "string",
+		default: "",
+		description: "Optional aspect ratio or explicit pixel size (for example 1:1 or 16:9)",
+		displayOptions: { show: { operation: ["viduImage", "museImage", "minimaxH3Image"] } }
+	},
+	{
+		displayName: "Extended Aspect Ratio",
+		name: "aspect_ratio",
+		type: "string",
+		default: "",
+		description: "Optional aspect ratio (for example 16:9 or auto)",
+		displayOptions: { show: { operation: ["minimaxH3Image", "klingImage4"] } }
+	},
+	{
+		displayName: "Extended Reference Image URL",
+		name: "image_url",
+		type: "string",
+		default: "",
+		description: "Optional public http(s) reference image URL (pass image_urls in Additional JSON for multiple references)",
+		displayOptions: { show: { operation: ["viduImage", "museImage", "minimaxH3Image", "klingImage4"] } }
 	}
 ],
 };

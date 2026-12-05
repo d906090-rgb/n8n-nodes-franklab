@@ -527,6 +527,57 @@ test('client sets default Volna v4, Seed Audio, xAI, Google STT operations and V
 	assert.equal(sent[3].body.operation, 'variant_pack');
 });
 
+test('Seed Audio 1.5 returns a pending task ID and reads final media from the VOLNA status route', async () => {
+	const base = 'https://apergrex.ru/franklab/api/media';
+	const audioUrl = `${base}/audio`;
+	const task_result = {
+		audios: [{ url: audioUrl, mime_type: 'audio/wav' }], videos: [{ url: `${base}/dubbed`, mime_type: 'video/mp4' }],
+		subtitles: [{ format: 'srt', url: `${base}/translated` }],
+		subtitles_source: [{ format: 'srt', url: `${base}/original` }],
+	};
+	let completed = false;
+	const client = createFrankLabClient({
+		baseUrl: 'https://apergrex.ru', apiKey: 'test_public_key',
+		fetch: async (url, init) => {
+			if (init.method === 'POST') {
+				assert.ok(url.endsWith('/make/volna/tts'));
+				assert.equal(JSON.parse(init.body).operation, 'seed-audio-1-5');
+				return jsonResponse({ code: 200, data: { taskId: 't15', status: 'processing' } });
+			}
+			assert.ok(url.endsWith('/make/volna/tasks/t15'));
+			return jsonResponse({ code: 200, data: { result: completed
+				? { task_id: 't15', model_name: 'dola-seed-audio-1-5-261128', task_status: 'succeed', resultUrl: audioUrl, audioUrl, task_result }
+				: { task_id: 't15', task_status: 'processing' } } });
+		},
+	});
+	const submitted = await client.request('volna.seedAudio15', { content: [{ type: 'text', text: 'Hello' }] });
+	const opts = { delayMs: 0, maxAttempts: 1, returnPendingOnTimeout: true };
+	const pending = await client.poll('volna.getTask', submitted.taskId, opts);
+	assert.equal(pending.pollExpired, true);
+	assert.equal(pending.taskId, 't15');
+	assert.equal(pending.status, 'processing');
+	completed = true;
+	const result = await client.poll('volna.getTask', pending.taskId, opts);
+	assert.equal(result.audioUrl, audioUrl);
+	assert.equal(result.resultUrl, audioUrl);
+	assert.deepEqual(result.task_result, task_result);
+});
+
+test('VOLNA Get Task keeps a surviving dubbed video separate when audio has expired', async () => {
+	const url = 'https://apergrex.ru/franklab/api/media/dubbed';
+	const client = createFrankLabClient({
+		baseUrl: 'https://apergrex.ru', apiKey: 'test_public_key',
+		fetch: async () => jsonResponse({ code: 200, data: { result: {
+			task_id: 't15', model_name: 'dola-seed-audio-1-5-261128', task_status: 'succeed',
+			task_result: { audios: [], videos: [{ url, mime_type: 'video/mp4' }], subtitles: [], subtitles_source: [] },
+		} } }),
+	});
+	const result = await client.request('volna.getTask', { taskId: 't15' });
+	assert.equal(result.audioUrl, undefined);
+	assert.equal(result.resultUrl, undefined);
+	assert.equal(result.videoUrl, url);
+});
+
 test('client extracts Midjourney imageUrl, videos, prompts, buttons, modal_ready without data.result shadowing and stops polling on modal', async () => {
 	const calls = [];
 	const client = createFrankLabClient({
@@ -610,6 +661,37 @@ test('client extracts Midjourney imageUrl, videos, prompts, buttons, modal_ready
 		() => client.poll('jupiter.getMidjourneyImageStatus', 'mj_failed_1', { delayMs: 0, maxAttempts: 2 }),
 		/Moderation blocked image prompt/,
 	);
+});
+
+test('client wraps Extended requests into { model, request } envelope and converts image_url to image_urls', async () => {
+	const calls = [];
+	const client = createFrankLabClient({
+		baseUrl: 'https://franklab.ru',
+		apiKey: 'test_public_key',
+		fetch: async (url, init) => {
+			calls.push({ url, init });
+			return jsonResponse({ success: true, data: { taskId: 'tp_1', status: 'queued' } });
+		},
+	});
+
+	const submitted = await client.request('seedanceExt.createDraft', {
+		prompt: 'neon rain',
+		duration: 5,
+		image_url: 'https://cdn.example.com/ref.png',
+		idempotencyKey: 'idem-1',
+		acceptedMaxFranks: 50,
+	});
+
+	assert.equal(submitted.taskId, 'tp_1');
+	assert.equal(calls[0].url, 'https://franklab.ru/franklab/api/franklab/jobs/media-ext/videos');
+	assert.equal(calls[0].init.headers.Authorization, 'Bearer test_public_key');
+	const body = JSON.parse(calls[0].init.body);
+	assert.equal(body.model, 'seedance-2-5');
+	assert.equal(body.idempotencyKey, 'idem-1');
+	assert.equal(body.acceptedMaxFranks, 50);
+	assert.equal(body.request.draft, true);
+	assert.deepEqual(body.request.image_urls, ['https://cdn.example.com/ref.png']);
+	assert.equal(body.request.image_url, undefined);
 });
 
 

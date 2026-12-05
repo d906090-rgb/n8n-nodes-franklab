@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](./LICENSE)
 
 **Official [Apergrex](https://apergrex.ru) / [FrankLab](https://franklab.ru) community node package for [n8n](https://n8n.io).**  
-One unified node · **31 media & AI modules** · **0 runtime dependencies** · Server-side atomic billing · Signed SLSA provenance.
+One unified node · **34 media & AI modules** · **0 runtime dependencies** · Server-side atomic billing · Signed SLSA provenance.
 
 [Quick Start](#-60-second-quick-start) · [Capability Matrix](#-capability-matrix-30-resources) · [Starter Workflows](#-ready-to-import-starter-workflows) · [Operations Reference](#-operations-reference) · [Cookbook](https://franklab.ru/franklab/cookbook) · [Request API Key](#-api-key-and-price-list)
 
@@ -26,7 +26,7 @@ One unified node · **31 media & AI modules** · **0 runtime dependencies** · S
 
 ### Why Teams Use FrankLab in n8n
 
-- **Single Unified `FrankLab` Node** (`@apergrex/n8n-nodes-franklab.frankLab`) — all **31 modules** live cleanly under `Resource → Operation` with context-aware fields and built-in `Wait for Completion` polling (including two-step Midjourney `MODAL` pause states).
+- **Single Unified `FrankLab` Node** (`@apergrex/n8n-nodes-franklab.frankLab`) — all **34 modules** live cleanly under `Resource → Operation` with context-aware fields and built-in `Wait for Completion` polling (including two-step Midjourney `MODAL` pause states).
 - **Zero Vendor Key Sprawl** — authenticate once with a single `FrankLab API` key; server-side atomic `reserve → confirm / refund` billing reports exact `final_cost_franks` per task.
 - **Economy Pool (`economy_rail`) Draft Routing** — switch supported `JUPITER`, `MARS`, `SATURN`, and `Hot Coffee` tasks between the primary route and the low-cost corporate draft pool with a single dropdown.
 - **Hardened for Verification** — `0` runtime dependencies, strict public `http(s)` SSRF guards, structured `NodeApiError` diagnostics, and GitHub Actions SLSA provenance verified by `@n8n/scan-community-package`.
@@ -62,7 +62,7 @@ Add **FrankLab**, pick any **Resource** (e.g., `JUPITER`, `MARS`, `KLEY`, `VOLNA
 
 ---
 
-## 🧩 Capability Matrix (31 Resources)
+## 🧩 Capability Matrix (34 Resources)
 
 | Domain | Resources | Flagship Capabilities |
 | :--- | :--- | :--- |
@@ -117,7 +117,7 @@ The n8n package never calculates prices, holds balances, or stores billing logic
 
 This repository is the **public n8n connector package only**:
 
-- A single unified **FrankLab** action node (`@apergrex/n8n-nodes-franklab.frankLab`) exposing all 31 modules as top-level `Resource` options (`HOLST`, `KLEY`, `PLASTINKA`, `VOLNA`, `C2PA`, `SUFLER`, `TextSticker`, `ORKESTR`, `JUPITER`, `MARS`, `SATURN`, `MOON`, `VENUS`, `X`, `MiniMax`, `DOLA`, `Alibaba`, `OMNI`, `KUSOK`, `MERCURY`, `NEPTUNE`, `PLUTO`, `ARIES`, `TITAN`, `Hot Coffee`, `Social`, `FLUX`, `MAGI-2`, `Narezka`, `VariantPack`, and `HeyGen Agent`). Kling runs exclusively through `SATURN` (Kling 3.0 Omni) and `MARS` (Kling 3.0).
+- A single unified **FrankLab** action node (`@apergrex/n8n-nodes-franklab.frankLab`) exposing all 34 modules as top-level `Resource` options (`HOLST`, `KLEY`, `PLASTINKA`, `VOLNA`, `C2PA`, `SUFLER`, `TextSticker`, `ORKESTR`, `JUPITER`, `MARS`, `SATURN`, `MOON`, `VENUS`, `X`, `MiniMax`, `DOLA`, `Alibaba`, `OMNI`, `KUSOK`, `MERCURY`, `NEPTUNE`, `PLUTO`, `ARIES`, `TITAN`, `Hot Coffee`, `Social`, `FLUX`, `Narezka`, `VariantPack`, `HeyGen Agent`, `VIDU`, `MUSE`, `SEEDANCE EXT`, and `VEO LITE`). Kling video runs through `SATURN` (Kling 3.0 Omni) and `MARS` (Kling 3.0).
 - `FrankLabApi` credential definition (`https://apergrex.ru/franklab/api` and `https://franklab.ru/franklab/api`).
 - A lightweight HTTP client using n8n's built-in request helper and structured `NodeApiError` reporting.
 - Unit/contract/security tests, starter workflows, and GitHub Actions workflows for community-node verification and SLSA provenance publishing.
@@ -141,9 +141,6 @@ Expand any domain below for module-level operation details:
 
 ### FLUX
 - Generate, edit, continue, and draft-enhance FLUX 3 Video (`t2v`, `i2v`, `v2v`, `draft_enhance`, `edit`) and FLUX 3 Image / Klein tasks with pre-run quotes, availability probes, and status polling.
-
-### MAGI-2
-- Generate 1080p MP4 videos (4-30s) with synchronized native audio in `text_to_video`, `first_frame_image_to_video`, and multimodal `reference_to_video` (images, videos, audio) modes, plus pre-run quote, availability probe, and status polling.
 
 ### HOLST
 - Submit and poll studio image processing jobs: resize, crop, format conversion, watermark, image overlay, text, filters, rotate, flip, blur, sharpen, mask, metadata read/write, collage, adjust, GPS metadata removal, and BRIA operations (remove/replace background, erase foreground, erase by text, product lifestyle by text, product cutout).
@@ -184,7 +181,9 @@ Expand any domain below for module-level operation details:
 <summary><strong>3. Voice, Music, Dubbing &amp; Text (VOLNA · ORKESTR · NEPTUNE · PLUTO · DOLA)</strong></summary>
 
 ### VOLNA
-- Text-to-speech, dialogue TTS, turbo TTS, ElevenLabs v4 / v4 Turbo, Google Gemini 3.1 & 3.8 TTS, BytePlus Seed Audio 1.0, xAI Grok TTS/STT, Google Gemini 3.5 STT, sound effects, audio isolation, voice clone, voice design, dubbing, and voice/model/usage lookups.
+- Text-to-speech, dialogue TTS, turbo TTS, ElevenLabs v4 / v4 Turbo, Google Gemini 3.1 & 3.8 TTS, BytePlus Seed Audio 1.0 and 1.5 (text, references, track separation, video dubbing), xAI Grok TTS/STT, Google Gemini 3.5 STT, sound effects, audio isolation, voice clone, voice design, dubbing, and voice/model/usage lookups.
+
+For Seed Audio 1.5, choose an audio task and enter its prompt or public HTTPS media URLs. Use **Additional JSON** for audio configuration, watermarking, a dubbing glossary or custom subtitles. Select **Native Content in Additional JSON** to supply the full content array. Submission returns a task ID. Use **Wait for Completion** or **Get Task** to read the media. If the wait expires, use the returned task ID to resume checking. The primary track is available in `audioUrl`. The `task_result` object contains `audios`, `videos`, `subtitles`, and `subtitles_source`.
 
 ### ORKESTR
 - V1 (Suno envelope) and V2 (`Wait for Completion`-capable): music generation, extend, upload cover/extend, add instrumental/vocals, replace section, mashup, lyrics & timestamped lyrics, vocal separation, MIDI & WAV conversion, music video, cover image, style boost, persona, and Google Lyria music.
@@ -295,7 +294,8 @@ npm run scan
 
 ## Version History
 
-- **`0.6.0`**: Added the `MAGI-2` resource (`videoSubmit`, `videoQuote`, `videoStatus`, `videoAvailability`) covering `text_to_video`, `first_frame_image_to_video`, and multimodal `reference_to_video` (images, videos, audio) with 4-30s 1080p native-audio output, explicit `seed`, and auto-quoted `acceptedMaxFranks`.
+- **`0.7.0`**: Added four new video resources (`vidu`, `muse`, `seedanceExt` including 2-step Seedance 2.5 Draft, and `veoLite`), `MiniMax H3 Highspeed` (`minimax.h3Highspeed`), `JUPITER` extended image operations (`viduImage`, `museImage`, `minimaxH3Image`, `jupiter4Ext`), and `VOLNA` Seed Audio 1.5 (`volna.seedAudio15`), expanding the unified `FrankLab` node to 35 resources while keeping full `0.6.0` `MAGI-2` parity.
+- **`0.6.0`**: Added the `MAGI-2` (`magi2`) 1080p synchronized-audio video generation resource (`videoSubmit`, `videoQuote`, `videoStatus`, `videoAvailability`).
 - **`0.5.1`**: Translated remaining non-English source comments in `nodes/shared/registry.ts` and voiceover sample text in `examples/ai-voiceover-video-assembly.workflow.json` to English for n8n Verified Community Node compliance, and added a test guard enforcing English-only Latin script across repository and package files.
 - **`0.5.0`**: Added the full 16-action Midjourney contour (`midjourneyImage`, `getMidjourneyImageStatus`, `midjourneyVideo`, `getMidjourneyVideoStatus`) on `JUPITER`, optional `Economy Pool (Draft)` (`economy_rail`) routing on `JUPITER`, `MARS`, `SATURN`, and `Hot Coffee` (`createVideo`), unshadowed `imageUrl`/`video_url`/`videos`/`prompts`/`buttons`/`modal_ready` extraction, `modal` terminal polling support, and `string[]` `image_urls` / `mask_url` SSRF validation.
 - **`0.4.0`**: Consolidated all 30 modules into a single unified `FrankLab` action node (`Resource → Operation`) and wrapped HTTP/API errors in `NodeApiError` to satisfy n8n Verified Community Node review requirements.

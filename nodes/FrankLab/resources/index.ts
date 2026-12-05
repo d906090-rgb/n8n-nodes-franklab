@@ -17,6 +17,7 @@ import { marsResource } from './mars';
 import { mercuryResource } from './mercury';
 import { minimaxResource } from './minimax';
 import { moonResource } from './moon';
+import { museResource } from './muse';
 import { narezkaResource } from './narezka';
 import { neptuneResource } from './neptune';
 import { omniResource } from './omni';
@@ -24,6 +25,7 @@ import { orkestrResource } from './orkestr';
 import { plastinkaResource } from './plastinka';
 import { plutoResource } from './pluto';
 import { saturnResource } from './saturn';
+import { seedanceExtResource } from './seedanceExt';
 import { socialResource } from './social';
 import { suflerResource } from './sufler';
 import { textStickerResource } from './textSticker';
@@ -31,6 +33,8 @@ import { titanResource } from './titan';
 import type { FrankLabResourceDefinition } from './types';
 import { variantPackResource } from './variantPack';
 import { venusResource } from './venus';
+import { veoLiteResource } from './veoLite';
+import { viduResource } from './vidu';
 import { volnaResource } from './volna';
 import { xResource } from './x';
 
@@ -51,6 +55,7 @@ export const FRANKLAB_RESOURCES: readonly FrankLabResourceDefinition[] = [
 	mercuryResource,
 	minimaxResource,
 	moonResource,
+	museResource,
 	narezkaResource,
 	neptuneResource,
 	omniResource,
@@ -58,12 +63,15 @@ export const FRANKLAB_RESOURCES: readonly FrankLabResourceDefinition[] = [
 	plastinkaResource,
 	plutoResource,
 	saturnResource,
+	seedanceExtResource,
 	socialResource,
 	suflerResource,
 	textStickerResource,
 	titanResource,
 	variantPackResource,
 	venusResource,
+	veoLiteResource,
+	viduResource,
 	volnaResource,
 	xResource,
 ].sort((a, b) => a.displayName.toLowerCase().localeCompare(b.displayName.toLowerCase()));

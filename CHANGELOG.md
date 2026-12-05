@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 (2026-12-05)
+
+Extended media generation resources, JUPITER extended image models, MiniMax H3 Highspeed, and VOLNA Seed Audio 1.5 (35 resources total):
+
+- **New video resources (`vidu`, `muse`, `seedanceExt`, `veoLite`)**: added `POST/GET /franklab/jobs/media-ext/videos(/:taskId)` supporting Vidu Q4 Preview & Q3 family (`viduq4-preview`, `viduq3-pro`, `viduq3-turbo`, `viduq3`, `viduq3-pro-fast`, `viduq3-ad`, `viduq3-drama`, `viduq3-mix`), Muse Video (`muse-video`), Seedance Extended (`seedance-2.5-ext`, `seedance-2-5` with 4K and 2-step Draft create/finalize, `seedance-2-5-flash`, `seedance-2`, `seedance-2-fast`, `seedance-2-ext`, `seedance-2-fast-ext`), and Veo 3.1 Lite (`veo3.1-lite`, `Veo3.1-lite-official`).
+- **MiniMax H3 Highspeed (`minimax.h3Highspeed`, `minimax.getH3HighspeedStatus`)**: added accelerated 480P/768P multimodal video generation via `/franklab/jobs/media-ext/videos`.
+- **JUPITER extended image operations (`viduImage`, `museImage`, `minimaxH3Image`, `jupiter4Ext`, `getMediaExtImageStatus`)**: added `vidu-image`, `viduq3-fast`, `viduq2-pro`, `viduq2-fast`, `muse-image`, `minimax-h3-image`, `kling-image-4.0`, and `kling-image-4.0-long` via `/franklab/jobs/media-ext/images`.
+- **VOLNA Seed Audio 1.5 (`volna.seedAudio15`)**: added text-to-audio, reference, and dubbing modes with SSRF validation and pending-on-timeout polling support.
+- Preserved full **MAGI-2** (`magi2`) resource parity from `0.6.0`.
+
 ## 0.6.0 (2026-11-29)
 
 MAGI-2 video generation resource (`magi2`):

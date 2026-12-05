@@ -17,6 +17,30 @@ function stubContext(params) {
 	};
 }
 
+test('VOLNA Seed Audio 1.5 builds native content for all four tasks', () => {
+	const build = (params) => buildPayload(stubContext(params), 0, 'volna', 'seedAudio15');
+	const prompt = { type: 'text', text: 'the prompt' };
+	const video = 'https://media.example/video.mp4';
+	const audio = 'https://media.example/audio.wav';
+	assert.deepEqual(build({ seed15Prompt: prompt.text }), { content: [prompt] });
+	assert.deepEqual(build({ seed15Mode: 'reference', seed15Prompt: prompt.text, seed15AudioRefs: [audio], seed15Video: video }), {
+		content: [prompt, { type: 'audio_url', role: 'reference_audio', audio_url: { url: audio } },
+			{ type: 'video_url', role: 'reference_video', video_url: { url: video } }],
+	});
+	assert.deepEqual(build({ seed15Mode: 'separation', seed15Prompt: prompt.text, seed15Separate: audio, seed15Format: 'mp3' }), {
+		content: [prompt, { type: 'audio_url', role: 'separate_audio', audio_url: { url: audio } }], output_format: 'mp3',
+	});
+	assert.deepEqual(build({ seed15Mode: 'dubbing', seed15Video: video, seed15Language: 'ru', seed15Include: ['video_url'],
+		payloadJson: JSON.stringify({ dubbing_config: { dialogue_enhancement: 'low' }, watermark: false }) }), {
+		content: [{ type: 'video_url', role: 'dubbing_video', video_url: { url: video } }],
+		dubbing_config: { target_language: 'ru', dialogue_enhancement: 'low' }, include: ['video_url'], watermark: false,
+	});
+	const native = { content: [prompt], audio_config: { sample_rate: 44100 }, watermark: false };
+	assert.deepEqual(build({ seed15Mode: 'native', payloadJson: JSON.stringify(native) }), native);
+	assert.throws(() => build({ seed15Mode: 'reference', seed15Prompt: prompt.text }), /Add an audio/);
+	assert.throws(() => build({ seed15Mode: 'dubbing', seed15Video: 'https://localhost/video.mp4' }), /Local media URLs/);
+});
+
 test('orkestr getTaskV1 promotes jobId to taskId even when pollKind is set', () => {
 	const payload = buildPayload(stubContext({ jobId: 'ork_1', pollKind: 'lyrics' }), 0, 'orkestr', 'getTaskV1');
 	assert.equal(payload.taskId, 'ork_1');
@@ -883,6 +907,30 @@ test('jupiter omniImage builds canonical Kling 4.0 Image Standard and Long paylo
 	assert.equal(legacy.model_name, 'mist');
 	assert.equal(legacy.kling4_result_type, undefined);
 	assert.equal(legacy.kling4_long_skill, undefined);
+});
+
+test('Extended Jupiter image maps mediaExtModel to model and rejects local image_urls arrays', () => {
+	const payload = buildPayload(
+		stubContext({ mediaExtModel: 'vidu-image', prompt: 'sunset cliff', resolution: '2K' }),
+		0,
+		'jupiter',
+		'viduImage',
+	);
+	assert.equal(payload.model, 'vidu-image');
+	assert.equal(payload.prompt, 'sunset cliff');
+	assert.throws(
+		() =>
+			buildPayload(
+				stubContext({
+					prompt: 'bad ref',
+					payloadJson: JSON.stringify({ image_urls: ['http://169.254.169.254/latest/meta-data'] }),
+				}),
+				0,
+				'vidu',
+				'createVideo',
+			),
+		/Local media URLs are not allowed/,
+	);
 });
 
 test('magi2 builds canonical payloads for all 3 modes, preserves seed 0, auto-quotes, and blocks SSRF URLs', async () => {
