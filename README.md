@@ -147,7 +147,7 @@ Expand any domain below for module-level operation details:
 
 ### Alibaba
 - Generate images with Alibaba Z-Image (synchronous), Qwen Image 3.0 / Pro (`Text to Image` & `Image Edit` with 1–3 stored-file IDs), and WAN 2.7 Image Pro.
-- Submit HappyHorse 1.1 and WAN 3.0 Video tasks (text/image/reference/keyframe/edit/extend) with pre-run cost estimation, audio/watermark/prompt-extension toggles, and status polling.
+- Submit HappyHorse 1.1, WAN 3.0 Video, and HappyWan (`happywan` / `happywan-prime`) tasks (text/image/last-frame/first-last-frame/reference/keyframe/edit/extend) with pre-run cost estimation, 2-45s or `-1` smart-auto durations, audio/watermark/output-format/return-last-frame controls, multimodal image/video/audio references, and status polling.
 
 </details>
 
@@ -294,6 +294,7 @@ npm run scan
 
 ## Version History
 
+- **`0.8.0`**: Added Alibaba `HappyWan (Standard)` (`happywan`) and `HappyWan Prime` (`happywan-prime`) video models with optional prompts, standalone `last_frame` and `first_last_frame` operations, `2-45s` / `-1` smart-auto durations, `outputFormat` (`mp4`/`mov`), `returnLastFrame`, and multimodal `referenceImages` (up to 50), `referenceVideos` (up to 10), `referenceAudios` (up to 10), and `mediaOrder`.
 - **`0.7.0`**: Added four new video resources (`vidu`, `muse`, `seedanceExt` including 2-step Seedance 2.5 Draft, and `veoLite`), `MiniMax H3 Highspeed` (`minimax.h3Highspeed`), `JUPITER` extended image operations (`viduImage`, `museImage`, `minimaxH3Image`, `jupiter4Ext`), and `VOLNA` Seed Audio 1.5 (`volna.seedAudio15`), expanding the unified `FrankLab` node to 35 resources while keeping full `0.6.0` `MAGI-2` parity.
 - **`0.6.0`**: Added the `MAGI-2` (`magi2`) 1080p synchronized-audio video generation resource (`videoSubmit`, `videoQuote`, `videoStatus`, `videoAvailability`).
 - **`0.5.1`**: Translated remaining non-English source comments in `nodes/shared/registry.ts` and voiceover sample text in `examples/ai-voiceover-video-assembly.workflow.json` to English for n8n Verified Community Node compliance, and added a test guard enforcing English-only Latin script across repository and package files.
