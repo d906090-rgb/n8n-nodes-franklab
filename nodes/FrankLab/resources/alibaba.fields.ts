@@ -32,7 +32,6 @@ export const alibabaFields: INodeProperties[] = [
 			rows: 4
 		},
 		default: "",
-		required: true,
 		displayOptions: {
 			show: {
 				operation: [
@@ -83,7 +82,7 @@ export const alibabaFields: INodeProperties[] = [
 		name: "model",
 		type: "string",
 		default: "",
-		description: "Optional image or video model ID for cost estimation (e.g. qwen-image-3.0-pro, wan2.7-image-pro, wan3.0-video-prime)",
+		description: "Optional image or video model ID for cost estimation (e.g. qwen-image-3.0-pro, wan2.7-image-pro, wan3.0-video-prime, happywan, happywan-prime)",
 		displayOptions: {
 			show: {
 				operation: [
@@ -166,6 +165,14 @@ export const alibabaFields: INodeProperties[] = [
 				value: "happyhorse-1.1-t2v"
 			},
 			{
+				name: "HappyWan (Standard)",
+				value: "happywan"
+			},
+			{
+				name: "HappyWan Prime",
+				value: "happywan-prime"
+			},
+			{
 				name: "WAN 2.1 KF2V Plus",
 				value: "wan2.1-kf2v-plus"
 			},
@@ -182,7 +189,7 @@ export const alibabaFields: INodeProperties[] = [
 				value: "wan3.0-video-prime"
 			}
 		],
-		description: "Omitted (default) keeps the historical HappyHorse body. WAN 3.0 Video / Prime also accept Audio, Prompt Extension, Watermark, Last Frame and Reference Images.",
+		description: "Omitted (default) keeps the historical HappyHorse body. WAN 3.0 Video / Prime and HappyWan / Prime also accept Audio, Watermark, Last Frame, and multimodal references.",
 		displayOptions: {
 			show: {
 				operation: [
@@ -261,6 +268,12 @@ export const alibabaFields: INodeProperties[] = [
 					"generateImage",
 					"generateVideo"
 				]
+			},
+			hide: {
+				model: [
+					"happywan",
+					"happywan-prime"
+				]
 			}
 		}
 	},
@@ -277,6 +290,11 @@ export const alibabaFields: INodeProperties[] = [
 				action: "Generate a video from a document file"
 			},
 			{
+				name: "First + Last Frame (HappyWan)",
+				value: "first_last_frame",
+				action: "Generate a video between first and last frames"
+			},
+			{
 				name: "Image to Video",
 				value: "image_to_video",
 				action: "Generate a video from a first frame"
@@ -285,6 +303,11 @@ export const alibabaFields: INodeProperties[] = [
 				name: "Keyframe to Video (WAN 2.1 / 2.2 KF2V)",
 				value: "keyframe_to_video",
 				action: "Generate a video between first and last keyframes"
+			},
+			{
+				name: "Last Frame (HappyWan)",
+				value: "last_frame",
+				action: "Generate a video ending on a last frame"
 			},
 			{
 				name: "Link to Video (WAN 3.0)",
@@ -307,7 +330,7 @@ export const alibabaFields: INodeProperties[] = [
 				action: "Edit an existing video"
 			},
 			{
-				name: "Video Extend (WAN 3.0)",
+				name: "Video Extend (WAN 3.0 / HappyWan)",
 				value: "video_extend",
 				action: "Extend an existing video"
 			}
@@ -358,9 +381,13 @@ export const alibabaFields: INodeProperties[] = [
 		displayName: "Duration Seconds",
 		name: "durationSeconds",
 		type: "number",
+		typeOptions: {
+			minValue: -1,
+			maxValue: 45
+		},
 		default: "",
 		required: true,
-		description: "Video duration in seconds (2-30, or -1 for provider default)",
+		description: "Video duration in seconds (2-45 for HappyWan, 2-30 for WAN 3.0, or -1 for smart auto)",
 		displayOptions: {
 			show: {
 				operation: [
@@ -375,7 +402,7 @@ export const alibabaFields: INodeProperties[] = [
 		name: "ratio",
 		type: "string",
 		default: "",
-		description: "Required for HappyHorse Text to Video; optional for WAN. WAN Image to Video and Reference to Video also accept 'adaptive'; HappyHorse Image to Video ignores this field.",
+		description: "Aspect ratio: adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, or 9:16 for HappyWan and WAN 3.0 (required for HappyHorse Text to Video; ignored for HappyHorse Image to Video)",
 		displayOptions: {
 			show: {
 				operation: [
@@ -389,7 +416,7 @@ export const alibabaFields: INodeProperties[] = [
 		name: "audio",
 		type: "boolean",
 		default: false,
-		description: "Whether to request generated audio. WAN 3.0 Video / Prime only.",
+		description: "Whether to request generated audio. WAN 3.0 Video / Prime and HappyWan / Prime only.",
 		displayOptions: {
 			show: {
 				operation: [
@@ -397,7 +424,9 @@ export const alibabaFields: INodeProperties[] = [
 				],
 				model: [
 					"wan3.0-video",
-					"wan3.0-video-prime"
+					"wan3.0-video-prime",
+					"happywan",
+					"happywan-prime"
 				]
 			}
 		}
@@ -425,7 +454,7 @@ export const alibabaFields: INodeProperties[] = [
 		name: "watermark",
 		type: "boolean",
 		default: false,
-		description: "Whether to apply the provider watermark. WAN 3.0 Video / Prime only.",
+		description: "Whether to apply the provider watermark. WAN 3.0 Video / Prime and HappyWan / Prime only.",
 		displayOptions: {
 			show: {
 				operation: [
@@ -433,7 +462,56 @@ export const alibabaFields: INodeProperties[] = [
 				],
 				model: [
 					"wan3.0-video",
-					"wan3.0-video-prime"
+					"wan3.0-video-prime",
+					"happywan",
+					"happywan-prime"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Output Format",
+		name: "outputFormat",
+		type: "options",
+		noDataExpression: true,
+		default: "mp4",
+		options: [
+			{
+				name: "MOV",
+				value: "mov"
+			},
+			{
+				name: "MP4",
+				value: "mp4"
+			}
+		],
+		description: "Output video container format. HappyWan / Prime only.",
+		displayOptions: {
+			show: {
+				operation: [
+					"generateVideo"
+				],
+				model: [
+					"happywan",
+					"happywan-prime"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Return Last Frame",
+		name: "returnLastFrame",
+		type: "boolean",
+		default: false,
+		description: "Whether to return the extracted last frame of the generated video. HappyWan / Prime only.",
+		displayOptions: {
+			show: {
+				operation: [
+					"generateVideo"
+				],
+				model: [
+					"happywan",
+					"happywan-prime"
 				]
 			}
 		}
@@ -444,7 +522,7 @@ export const alibabaFields: INodeProperties[] = [
 		type: "collection",
 		placeholder: "Add Asset Field",
 		default: {},
-		description: "Required for Image to Video and Keyframe to Video. The frame must already be uploaded to FrankLab.",
+		description: "Required for Image to Video, Keyframe to Video, and First + Last Frame. The frame must already be uploaded to FrankLab.",
 		options: [
 			{
 				displayName: "Height (Px)",
@@ -509,7 +587,8 @@ export const alibabaFields: INodeProperties[] = [
 				],
 				operationMode: [
 					"image_to_video",
-					"keyframe_to_video"
+					"keyframe_to_video",
+					"first_last_frame"
 				]
 			}
 		}
@@ -520,7 +599,7 @@ export const alibabaFields: INodeProperties[] = [
 		type: "collection",
 		placeholder: "Add Asset Field",
 		default: {},
-		description: "Optional for WAN 3.0 Image to Video; required for WAN 2.1/2.2 Keyframe to Video",
+		description: "Optional for WAN 3.0 Image to Video; required for WAN 2.1/2.2 Keyframe to Video, HappyWan Last Frame, and HappyWan First + Last Frame",
 		options: [
 			{
 				displayName: "Height (Px)",
@@ -585,13 +664,17 @@ export const alibabaFields: INodeProperties[] = [
 				],
 				operationMode: [
 					"image_to_video",
-					"keyframe_to_video"
+					"keyframe_to_video",
+					"last_frame",
+					"first_last_frame"
 				],
 				model: [
 					"wan3.0-video",
 					"wan3.0-video-prime",
 					"wan2.2-kf2v-flash",
-					"wan2.1-kf2v-plus"
+					"wan2.1-kf2v-plus",
+					"happywan",
+					"happywan-prime"
 				]
 			}
 		}
@@ -605,7 +688,7 @@ export const alibabaFields: INodeProperties[] = [
 		},
 		placeholder: "Add Reference Image",
 		default: {},
-		description: "Reference to Video only: 1-10 FrankLab-hosted reference images",
+		description: "Reference to Video: 1-10 FrankLab-hosted reference images for WAN 3.0 / HappyHorse, or up to 50 for HappyWan / Prime",
 		options: [
 			{
 				displayName: "Reference Image",
@@ -639,12 +722,120 @@ export const alibabaFields: INodeProperties[] = [
 					"generateVideo"
 				],
 				operationMode: [
-					"reference_to_video"
+					"reference_to_video",
+					"video_edit"
 				],
 				model: [
 					"wan3.0-video",
 					"wan3.0-video-prime",
-					"happyhorse-1.1-r2v"
+					"happyhorse-1.1-r2v",
+					"happywan",
+					"happywan-prime"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Reference Videos",
+		name: "referenceVideos",
+		type: "fixedCollection",
+		typeOptions: {
+			multipleValues: true
+		},
+		placeholder: "Add Reference Video",
+		default: {},
+		description: "Up to 10 FrankLab-hosted reference videos for HappyWan Reference to Video, Video Edit, or Video Extend",
+		options: [
+			{
+				displayName: "Reference Video",
+				name: "referenceVideo",
+				values: [
+					{
+						displayName: "URL",
+						name: "url",
+						type: "string",
+						default: "",
+						description: "Https://franklab.ru/franklab/api/media/&lt;storedFileId&gt;"
+					}
+				]
+			}
+		],
+		displayOptions: {
+			show: {
+				operation: [
+					"generateVideo"
+				],
+				operationMode: [
+					"reference_to_video",
+					"video_edit",
+					"video_extend"
+				],
+				model: [
+					"happywan",
+					"happywan-prime"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Reference Audios",
+		name: "referenceAudios",
+		type: "fixedCollection",
+		typeOptions: {
+			multipleValues: true
+		},
+		placeholder: "Add Reference Audio",
+		default: {},
+		description: "Up to 10 FrankLab-hosted reference audio clips for HappyWan Reference to Video or Video Edit",
+		options: [
+			{
+				displayName: "Reference Audio",
+				name: "referenceAudio",
+				values: [
+					{
+						displayName: "URL",
+						name: "url",
+						type: "string",
+						default: "",
+						description: "Https://franklab.ru/franklab/api/media/&lt;storedFileId&gt;"
+					}
+				]
+			}
+		],
+		displayOptions: {
+			show: {
+				operation: [
+					"generateVideo"
+				],
+				operationMode: [
+					"reference_to_video",
+					"video_edit"
+				],
+				model: [
+					"happywan",
+					"happywan-prime"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Media Order",
+		name: "mediaOrder",
+		type: "string",
+		default: "",
+		description: "Optional JSON array specifying explicit media ordering for HappyWan multimodal inputs",
+		displayOptions: {
+			show: {
+				operation: [
+					"generateVideo"
+				],
+				operationMode: [
+					"reference_to_video",
+					"video_edit"
+				],
+				model: [
+					"happywan",
+					"happywan-prime"
 				]
 			}
 		}

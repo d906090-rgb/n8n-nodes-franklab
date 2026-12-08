@@ -1030,4 +1030,278 @@ test('magi2 builds canonical payloads for all 3 modes, preserves seed 0, auto-qu
 	);
 });
 
+test('alibaba HappyWan and HappyWan Prime build canonical payloads across T2V, last_frame, first_last_frame, R2V, video_edit, and video_extend', async () => {
+	const { buildAlibabaPayload } = await import('../dist/nodes/FrankLab/resources/alibaba.js');
+
+	// 1. T2V with smart auto duration (-1), mov output, returnLastFrame, and explicit omission of seed/prompt_extend/negativePrompt/file/link
+	const t2v = buildAlibabaPayload(
+		stubContext({
+			model: 'happywan',
+			operationMode: 'text_to_video',
+			prompt: 'A red fox trots through a snowy pine forest',
+			resolution: '1080P',
+			durationSeconds: -1,
+			ratio: '16:9',
+			audio: true,
+			watermark: false,
+			outputFormat: 'mov',
+			returnLastFrame: true,
+			seed: 12345,
+			prompt_extend: true,
+			payloadJson: JSON.stringify({
+				seed: 999,
+				prompt_extend: true,
+				negativePrompt: 'blurry',
+				file: { storedFileId: 'f1', url: 'https://franklab.ru/franklab/api/media/f1' },
+				link: 'https://example.com/page',
+			}),
+		}),
+		0,
+		'generateVideo',
+	);
+	assert.deepEqual(t2v, {
+		model: 'happywan',
+		operation: 'text_to_video',
+		prompt: 'A red fox trots through a snowy pine forest',
+		resolution: '1080P',
+		durationSeconds: -1,
+		ratio: '16:9',
+		audio: true,
+		watermark: false,
+		outputFormat: 'mov',
+		returnLastFrame: true,
+	});
+	assert.equal('seed' in t2v, false);
+	assert.equal('prompt_extend' in t2v, false);
+	assert.equal('negativePrompt' in t2v, false);
+	assert.equal('file' in t2v, false);
+	assert.equal('link' in t2v, false);
+
+	// 2. Standalone last_frame with optional prompt omitted on happywan-prime
+	const lastFrameOnly = buildAlibabaPayload(
+		stubContext({
+			model: 'happywan-prime',
+			operationMode: 'last_frame',
+			prompt: '',
+			resolution: '720P',
+			durationSeconds: 10,
+			ratio: 'adaptive',
+			audio: false,
+			watermark: false,
+			outputFormat: 'mp4',
+			returnLastFrame: false,
+			lastFrame: {
+				storedFileId: '11111111-1111-4111-8111-111111111111',
+				url: 'https://franklab.ru/franklab/api/media/11111111-1111-4111-8111-111111111111',
+				mimeType: 'image/png',
+				width: 1280,
+				height: 720,
+				sizeBytes: 102400,
+			},
+		}),
+		0,
+		'generateVideo',
+	);
+	assert.equal(lastFrameOnly.model, 'happywan-prime');
+	assert.equal(lastFrameOnly.operation, 'last_frame');
+	assert.equal(lastFrameOnly.prompt, undefined);
+	assert.equal(lastFrameOnly.firstFrame, undefined);
+	assert.equal(lastFrameOnly.lastFrame.storedFileId, '11111111-1111-4111-8111-111111111111');
+	assert.equal(lastFrameOnly.returnLastFrame, false);
+
+	// 3. first_last_frame with both firstFrame and lastFrame and 45s max duration
+	const firstLast = buildAlibabaPayload(
+		stubContext({
+			model: 'happywan',
+			operationMode: 'first_last_frame',
+			resolution: '480P',
+			durationSeconds: 45,
+			ratio: '9:16',
+			audio: true,
+			watermark: false,
+			outputFormat: 'mp4',
+			returnLastFrame: true,
+			firstFrame: {
+				storedFileId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+				url: 'https://franklab.ru/franklab/api/media/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+			},
+			lastFrame: {
+				storedFileId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+				url: 'https://franklab.ru/franklab/api/media/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+			},
+		}),
+		0,
+		'generateVideo',
+	);
+	assert.equal(firstLast.operation, 'first_last_frame');
+	assert.equal(firstLast.durationSeconds, 45);
+	assert.equal(firstLast.firstFrame.storedFileId, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+	assert.equal(firstLast.lastFrame.storedFileId, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+
+	// 4. Multimodal reference_to_video with referenceImages, referenceVideos, referenceAudios, and mediaOrder
+	const r2v = buildAlibabaPayload(
+		stubContext({
+			model: 'happywan-prime',
+			operationMode: 'reference_to_video',
+			prompt: 'Subject walks through the neon street with matching voiceover',
+			resolution: '1080P',
+			durationSeconds: 12,
+			ratio: '21:9',
+			audio: true,
+			watermark: false,
+			outputFormat: 'mp4',
+			returnLastFrame: true,
+			referenceImages: {
+				referenceImage: [
+					{ type: 'reference_image', url: 'https://franklab.ru/franklab/api/media/img-1' },
+					{ type: 'reference_image', url: 'https://franklab.ru/franklab/api/media/img-2' },
+				],
+			},
+			referenceVideos: {
+				referenceVideo: [{ url: 'https://franklab.ru/franklab/api/media/vid-1' }],
+			},
+			referenceAudios: {
+				referenceAudio: [{ url: 'https://franklab.ru/franklab/api/media/aud-1' }],
+			},
+			mediaOrder: JSON.stringify(['image:0', 'video:0', 'audio:0', 'image:1']),
+		}),
+		0,
+		'generateVideo',
+	);
+	assert.equal(r2v.model, 'happywan-prime');
+	assert.equal(r2v.operation, 'reference_to_video');
+	assert.equal(r2v.media, undefined);
+	assert.deepEqual(r2v.referenceImages, [
+		{ type: 'reference_image', url: 'https://franklab.ru/franklab/api/media/img-1' },
+		{ type: 'reference_image', url: 'https://franklab.ru/franklab/api/media/img-2' },
+	]);
+	assert.deepEqual(r2v.referenceVideos, [
+		{ type: 'reference_video', url: 'https://franklab.ru/franklab/api/media/vid-1' },
+	]);
+	assert.deepEqual(r2v.referenceAudios, [
+		{ type: 'reference_audio', url: 'https://franklab.ru/franklab/api/media/aud-1' },
+	]);
+	assert.deepEqual(r2v.mediaOrder, ['image:0', 'video:0', 'audio:0', 'image:1']);
+
+	// 5. video_edit and video_extend
+	const videoEdit = buildAlibabaPayload(
+		stubContext({
+			model: 'happywan',
+			operationMode: 'video_edit',
+			prompt: 'Replace the background with a sunlit coastal highway',
+			resolution: '720P',
+			durationSeconds: 8,
+			outputFormat: 'mov',
+			returnLastFrame: true,
+			referenceVideos: {
+				referenceVideo: [{ url: 'https://franklab.ru/franklab/api/media/edit-src' }],
+			},
+		}),
+		0,
+		'generateVideo',
+	);
+	assert.equal(videoEdit.operation, 'video_edit');
+	assert.equal(videoEdit.outputFormat, 'mov');
+	assert.equal(videoEdit.returnLastFrame, true);
+	assert.deepEqual(videoEdit.referenceVideos, [
+		{ type: 'reference_video', url: 'https://franklab.ru/franklab/api/media/edit-src' },
+	]);
+
+	const videoExtend = buildAlibabaPayload(
+		stubContext({
+			model: 'happywan-prime',
+			operationMode: 'video_extend',
+			resolution: '1080P',
+			durationSeconds: 15,
+			referenceVideos: {
+				referenceVideo: [{ url: 'https://franklab.ru/franklab/api/media/extend-src' }],
+			},
+		}),
+		0,
+		'generateVideo',
+	);
+	assert.equal(videoExtend.operation, 'video_extend');
+	assert.equal(videoExtend.prompt, undefined);
+	assert.deepEqual(videoExtend.referenceVideos, [
+		{ type: 'reference_video', url: 'https://franklab.ru/franklab/api/media/extend-src' },
+	]);
+
+	// 6. SSRF and limit guards
+	assert.throws(
+		() =>
+			buildAlibabaPayload(
+				stubContext({
+					model: 'happywan',
+					operationMode: 'reference_to_video',
+					resolution: '720P',
+					durationSeconds: 5,
+					referenceVideos: {
+						referenceVideo: [{ url: 'http://127.0.0.1/private.mp4' }],
+					},
+				}),
+				0,
+				'generateVideo',
+			),
+		/Local media URLs are not allowed/,
+	);
+	assert.throws(
+		() =>
+			buildAlibabaPayload(
+				stubContext({
+					model: 'happywan',
+					operationMode: 'reference_to_video',
+					resolution: '720P',
+					durationSeconds: 5,
+					referenceAudios: {
+						referenceAudio: [{ url: 'http://169.254.169.254/latest/meta-data' }],
+					},
+				}),
+				0,
+				'generateVideo',
+			),
+		/Local media URLs are not allowed/,
+	);
+	assert.throws(
+		() =>
+			buildAlibabaPayload(
+				stubContext({
+					model: 'happywan',
+					operationMode: 'text_to_video',
+					prompt: 'Too long',
+					resolution: '720P',
+					durationSeconds: 46,
+				}),
+				0,
+				'generateVideo',
+			),
+		/durationSeconds/,
+	);
+
+	// 7. UI property schema assertions for Alibaba HappyWan
+	const props = new FrankLab().description.properties;
+	const alibabaProps = props.filter((p) => p.displayOptions?.show?.resource?.[0] === 'alibaba');
+	const promptProp = alibabaProps.find((p) => p.name === 'prompt');
+	assert.notEqual(promptProp.required, true);
+
+	const videoModelProp = alibabaProps.find(
+		(p) => p.name === 'model' && p.displayOptions?.show?.operation?.includes('generateVideo'),
+	);
+	const modelValues = videoModelProp.options.map((o) => o.value);
+	assert.ok(modelValues.includes('happywan'));
+	assert.ok(modelValues.includes('happywan-prime'));
+
+	const opModeProp = alibabaProps.find((p) => p.name === 'operationMode');
+	const opModeValues = opModeProp.options.map((o) => o.value);
+	assert.ok(opModeValues.includes('last_frame'));
+	assert.ok(opModeValues.includes('first_last_frame'));
+
+	const seedProp = alibabaProps.find((p) => p.name === 'seed');
+	assert.deepEqual(seedProp.displayOptions?.hide?.model, ['happywan', 'happywan-prime']);
+
+	const promptExtendProp = alibabaProps.find((p) => p.name === 'prompt_extend');
+	assert.equal(promptExtendProp.displayOptions?.show?.model?.includes('happywan'), false);
+	assert.equal(promptExtendProp.displayOptions?.show?.model?.includes('happywan-prime'), false);
+});
+
+
 

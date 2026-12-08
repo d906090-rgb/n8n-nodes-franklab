@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-08)
+
+Alibaba HappyWan (`happywan` and `happywan-prime`) All-in-One video integration:
+
+- **Alibaba (`Generate Video`)**: added `HappyWan (Standard)` (`happywan`) and `HappyWan Prime` (`happywan-prime`) models with optional prompt support (`prompt` is no longer required for frame/edit/extend workflows).
+- **New video operations**: added `Last Frame (HappyWan)` (`last_frame`, standalone `lastFrame` supported) and `First + Last Frame (HappyWan)` (`first_last_frame`) alongside `text_to_video`, `image_to_video`, `reference_to_video`, `video_edit`, and `video_extend`.
+- **HappyWan parameters & multimodal references**: added `outputFormat` (`mp4` / `mov`), `returnLastFrame`, `durationSeconds` (`2-45` or `-1` smart auto), `referenceImages` (up to 50), `referenceVideos` (up to 10), `referenceAudios` (up to 10), and optional `mediaOrder`, with public HTTP(S) SSRF validation across all media URL arrays and explicit omission of unsupported fields (`prompt_extend`, `seed`, `negativePrompt`, `file`, `link`).
+
 ## 0.7.0 (2026-12-05)
 
 Extended media generation resources, JUPITER extended image models, MiniMax H3 Highspeed, and VOLNA Seed Audio 1.5 (35 resources total):
