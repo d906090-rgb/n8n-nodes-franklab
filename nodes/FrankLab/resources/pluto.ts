@@ -57,6 +57,21 @@ export const plutoResource: FrankLabResourceDefinition = {
 		}
 	},
 	{
+		displayName: "Duration (Seconds)",
+		name: "duration",
+		type: "string",
+		default: "5",
+		required: true,
+		description: "Audio duration in seconds (3.0 to 10.0)",
+		displayOptions: {
+			show: {
+				operation: [
+					"textToAudio"
+				]
+			}
+		}
+	},
+	{
 		displayName: "Video URL",
 		name: "video_url",
 		type: "string",

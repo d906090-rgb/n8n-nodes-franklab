@@ -294,6 +294,10 @@ npm run scan
 
 ## Version History
 
+- **`0.8.4`**: Fixed live E2E schema mismatches for `MERCURY` (`identifyFace` now accepts `video_url` / `video_id`), `NEPTUNE` (`textToSpeech` now sends `voice_id` with `voice_language` / `voice_speed` and legacy `voice` compatibility), and `PLUTO` (`textToAudio` now exposes required `duration`).
+- **`0.8.3`**: Fixed live n8n 3.x runtime compatibility by passing `null` instead of `undefined` as the `getNodeParameter` fallback for optional/hidden fields in `buildPayload` and `Alibaba HappyWan`, preventing `Could not get parameter "imageUrl"` errors on real n8n executions.
+- **`0.8.2`**: Added ByteDance Seed TTS 3.0 (`doubao-seed-tts-3-0`) support in `VOLNA` (`seedTts3` and `listSeedTts3VoicesRpc`).
+- **`0.8.1`**: Added Google Gemini Nano Banana 3 (`gemini-nano-banana-3`) support in `JUPITER` (`geminiImage`) with `8K` resolution and `background` (`auto` / `opaque` / `transparent`).
 - **`0.8.0`**: Added Alibaba `HappyWan (Standard)` (`happywan`) and `HappyWan Prime` (`happywan-prime`) video models with optional prompts, standalone `last_frame` and `first_last_frame` operations, `2-45s` / `-1` smart-auto durations, `outputFormat` (`mp4`/`mov`), `returnLastFrame`, and multimodal `referenceImages` (up to 50), `referenceVideos` (up to 10), `referenceAudios` (up to 10), and `mediaOrder`.
 - **`0.7.0`**: Added four new video resources (`vidu`, `muse`, `seedanceExt` including 2-step Seedance 2.5 Draft, and `veoLite`), `MiniMax H3 Highspeed` (`minimax.h3Highspeed`), `JUPITER` extended image operations (`viduImage`, `museImage`, `minimaxH3Image`, `jupiter4Ext`), and `VOLNA` Seed Audio 1.5 (`volna.seedAudio15`), expanding the unified `FrankLab` node to 35 resources while keeping full `0.6.0` `MAGI-2` parity.
 - **`0.6.0`**: Added the `MAGI-2` (`magi2`) 1080p synchronized-audio video generation resource (`videoSubmit`, `videoQuote`, `videoStatus`, `videoAvailability`).

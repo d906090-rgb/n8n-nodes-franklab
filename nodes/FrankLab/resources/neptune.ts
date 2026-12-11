@@ -48,11 +48,55 @@ export const neptuneResource: FrankLabResourceDefinition = {
 		}
 	},
 	{
-		displayName: "Voice",
-		name: "voice",
+		displayName: "Voice ID",
+		name: "voice_id",
 		type: "string",
 		default: "",
-		description: "Optional voice identifier (see List Voices)",
+		required: true,
+		description: "Voice identifier from List Voices (for example, genshin_vindi2)",
+		displayOptions: {
+			show: {
+				operation: [
+					"textToSpeech"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Voice Language",
+		name: "voice_language",
+		type: "options",
+		default: "en",
+		description: "Language of the voice preset",
+		options: [
+			{
+				name: "Chinese",
+				value: "zh"
+			},
+			{
+				name: "English",
+				value: "en"
+			}
+		],
+		displayOptions: {
+			show: {
+				operation: [
+					"textToSpeech"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Voice Speed",
+		name: "voice_speed",
+		type: "number",
+		default: 1,
+		description: "Speech speed multiplier (0.8 to 2.0)",
+		typeOptions: {
+			minValue: 0.8,
+			maxValue: 2,
+			numberPrecision: 1
+		},
 		displayOptions: {
 			show: {
 				operation: [
