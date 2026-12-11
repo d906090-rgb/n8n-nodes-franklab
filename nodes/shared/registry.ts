@@ -972,6 +972,7 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'volna.googleTts38FlashLite': makeCapabilityEndpoint('volna', 'franklab-volna', 'googleTts38FlashLite', 'POST', '/make/volna/tts', 'Gemini 3.8 Flash Lite TTS payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.seedAudio': makeCapabilityEndpoint('volna', 'franklab-volna', 'seedAudio', 'POST', '/make/volna/tts', 'Seed Audio 1.0 text_prompt payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.seedAudio15': makeCapabilityEndpoint('volna', 'franklab-volna', 'seedAudio15', 'POST', '/make/volna/tts', 'Seed Audio 1.5 content and audio options', { outputExtractor: VOLNA_OUTPUT }),
+	'volna.seedTts3': makeCapabilityEndpoint('volna', 'franklab-volna', 'seedTts3', 'POST', '/make/volna/tts', 'ByteDance Seed TTS 3.0 speech synthesis payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.xaiTts': makeCapabilityEndpoint('volna', 'franklab-volna', 'xaiTts', 'POST', '/make/volna/tts', 'xAI Grok text-to-speech payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.xaiTranscribe': makeCapabilityEndpoint('volna', 'franklab-volna', 'xaiTranscribe', 'POST', '/make/volna/tts', 'xAI Grok speech-to-text payload', { outputExtractor: VOLNA_OUTPUT }),
 	'volna.googleTranscribe': makeCapabilityEndpoint('volna', 'franklab-volna', 'googleTranscribe', 'POST', '/make/volna/tts', 'Google Gemini 3.5 speech-to-text payload', { outputExtractor: VOLNA_OUTPUT }),
@@ -979,6 +980,7 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'volna.listElevenLabsVoicesRpc': proxyV1Endpoint('volna', 'franklab-volna', 'listElevenLabsVoicesRpc', 'GET', '/v1/elevenlabs/voices-rpc', 'ElevenLabs voices picker list', { outputExtractor: LIST_OUTPUT, costFields: [] }),
 	'volna.listXaiVoicesRpc': proxyV1Endpoint('volna', 'franklab-volna', 'listXaiVoicesRpc', 'GET', '/v1/xai/voices-rpc', 'xAI voices picker list', { outputExtractor: LIST_OUTPUT, costFields: [] }),
 	'volna.listGoogleVoicesRpc': makeCapabilityEndpoint('volna', 'franklab-volna', 'listGoogleVoicesRpc', 'GET', '/make/volna/google/voices-rpc', 'Google Gemini voices picker list', { outputExtractor: LIST_OUTPUT, costFields: [], queryFields: ['language', 'gender'] }),
+	'volna.listSeedTts3VoicesRpc': makeCapabilityEndpoint('volna', 'franklab-volna', 'listSeedTts3VoicesRpc', 'GET', '/make/volna/seed-tts-3/voices-rpc', 'Seed TTS 3.0 preset voices list', { outputExtractor: LIST_OUTPUT, costFields: [] }),
 
 	// OMNI — Make parity additions (video quote + batch quote/submit/status).
 	'omni.quoteVideo': makeCapabilityEndpoint('omni', 'franklab-omni', 'quoteVideo', 'POST', '/make/omni/videos/quote', 'OMNI/Veo video quote payload', { costFields: [] }),
@@ -1072,6 +1074,7 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 		'googleTts38FlashLite',
 		'seedAudio',
 		'seedAudio15',
+		'seedTts3',
 		'xaiTts',
 		'transcribe',
 		'xaiTranscribe',
@@ -1087,6 +1090,7 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 		'listElevenLabsVoicesRpc',
 		'listXaiVoicesRpc',
 		'listGoogleVoicesRpc',
+		'listSeedTts3VoicesRpc',
 		'listModels',
 		'usage',
 		'getTask',

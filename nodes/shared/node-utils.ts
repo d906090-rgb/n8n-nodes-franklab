@@ -150,6 +150,7 @@ const READ_ONLY_OPERATIONS = [
 	'listElevenLabsVoicesRpc',
 	'listXaiVoicesRpc',
 	'listGoogleVoicesRpc',
+	'listSeedTts3VoicesRpc',
 	'listReleases',
 	'insights',
 	'listAccounts',
@@ -564,6 +565,22 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 		'overlayMargin',
 		'sampleOperation',
 		'text_prompt',
+		'voice',
+		'voice_custom',
+		'ssml',
+		'instructions',
+		'response_format',
+		'sample_rate',
+		'bit_rate',
+		'volume',
+		'pitch',
+		'dialect_boost',
+		'enable_subtitle',
+		'text_normalization',
+		'enable_markdown_filter',
+		'silence_duration',
+		'language_code',
+		'speed',
 		'audio_format',
 		'audio_sample_rate',
 		'audio_speech_rate',
@@ -573,6 +590,7 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 		'diarize',
 		'format',
 		'image_size',
+		'background',
 		'version',
 		'parent_task_id',
 		'image_no',
@@ -704,6 +722,23 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 
 	if (payload.execution_mode === 'direct') {
 		delete payload.execution_mode;
+	}
+	if (moduleName === 'jupiter' && operation === 'geminiImage' && (payload.background === 'auto' || payload.background === '')) {
+		delete payload.background;
+	}
+	if (moduleName === 'volna' && operation === 'seedTts3') {
+		if (typeof payload.sample_rate === 'string' && payload.sample_rate.trim()) {
+			payload.sample_rate = Number(payload.sample_rate.trim());
+		} else if (payload.sample_rate === '') {
+			delete payload.sample_rate;
+		}
+		if (payload.response_format === 'pcm' || payload.bit_rate === '') {
+			delete payload.bit_rate;
+		} else if (typeof payload.bit_rate === 'string' && payload.bit_rate.trim()) {
+			payload.bit_rate = Number(payload.bit_rate.trim());
+		}
+		if (payload.silence_duration === 0) delete payload.silence_duration;
+		if (payload.pitch === 0) delete payload.pitch;
 	}
 
 	if (operation === 'revokeProfile' && payload.profileId) {

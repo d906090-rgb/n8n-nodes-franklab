@@ -1303,5 +1303,132 @@ test('alibaba HappyWan and HappyWan Prime build canonical payloads across T2V, l
 	assert.equal(promptExtendProp.displayOptions?.show?.model?.includes('happywan-prime'), false);
 });
 
+test('jupiter geminiImage supports gemini-nano-banana-3 with 8K and scoped background', () => {
+	const transparentPayload = buildPayload(
+		stubContext({
+			model_id: 'gemini-nano-banana-3',
+			prompt: 'Glass sticker icon on transparent canvas',
+			image_size: '8K',
+			background: 'transparent',
+		}),
+		0,
+		'jupiter',
+		'geminiImage',
+	);
+	assert.equal(transparentPayload.model_id, 'gemini-nano-banana-3');
+	assert.equal(transparentPayload.image_size, '8K');
+	assert.equal(transparentPayload.background, 'transparent');
+
+	const autoBackgroundPayload = buildPayload(
+		stubContext({
+			model_id: 'gemini-nano-banana-3',
+			prompt: 'Editorial portrait',
+			image_size: '2K',
+			background: 'auto',
+		}),
+		0,
+		'jupiter',
+		'geminiImage',
+	);
+	assert.equal(autoBackgroundPayload.model_id, 'gemini-nano-banana-3');
+	assert.equal(autoBackgroundPayload.background, undefined);
+
+	const props = new FrankLab().description.properties;
+	const jupiterProps = props.filter((p) => p.displayOptions?.show?.resource?.[0] === 'jupiter');
+	const modelProp = jupiterProps.find(
+		(p) => p.name === 'model_id' && p.displayOptions?.show?.operation?.includes('geminiImage'),
+	);
+	assert.ok(modelProp.options.some((o) => o.value === 'gemini-nano-banana-3'));
+
+	const sizeProp = jupiterProps.find(
+		(p) => p.name === 'image_size' && p.displayOptions?.show?.operation?.includes('geminiImage'),
+	);
+	assert.ok(sizeProp.options.some((o) => o.value === '8K'));
+
+	const backgroundProp = jupiterProps.find(
+		(p) => p.name === 'background' && p.displayOptions?.show?.operation?.includes('geminiImage'),
+	);
+	assert.deepEqual(backgroundProp.displayOptions?.show?.model_id, ['gemini-nano-banana-3']);
+	assert.deepEqual(
+		backgroundProp.options.map((o) => o.value),
+		['auto', 'opaque', 'transparent'],
+	);
+
+	const economyPayload = buildPayload(
+		stubContext({
+			model_id: 'gemini-nano-banana-3',
+			execution_mode: 'economy_rail',
+			prompt: 'Transparent 8K mascot',
+			image_size: '8K',
+			background: 'transparent',
+		}),
+		0,
+		'jupiter',
+		'geminiImage',
+	);
+	assert.equal(economyPayload.model_id, 'gemini-nano-banana-3');
+	assert.equal(economyPayload.execution_mode, 'economy_rail');
+	assert.equal(economyPayload.image_size, '8K');
+	assert.equal(economyPayload.background, 'transparent');
+});
+
+test('volna seedTts3 builds canonical Seed TTS 3.0 payloads and omits pcm bit_rate', () => {
+	const mp3Payload = buildPayload(
+		stubContext({
+			text: '[happy] Welcome to Seed TTS 3.0',
+			voice: 'multi_female_tuanzi_v3_uranus_bigtts',
+			response_format: 'mp3',
+			sample_rate: '24000',
+			bit_rate: '160000',
+			speed: 1.2,
+			volume: 1.1,
+			pitch: -2,
+			instructions: 'Warm narrator',
+			language_code: 'en',
+			enable_subtitle: true,
+			silence_duration: 500,
+		}),
+		0,
+		'volna',
+		'seedTts3',
+	);
+	assert.equal(mp3Payload.text, '[happy] Welcome to Seed TTS 3.0');
+	assert.equal(mp3Payload.voice, 'multi_female_tuanzi_v3_uranus_bigtts');
+	assert.equal(mp3Payload.response_format, 'mp3');
+	assert.equal(mp3Payload.sample_rate, 24000);
+	assert.equal(mp3Payload.bit_rate, 160000);
+	assert.equal(mp3Payload.speed, 1.2);
+	assert.equal(mp3Payload.volume, 1.1);
+	assert.equal(mp3Payload.pitch, -2);
+	assert.equal(mp3Payload.instructions, 'Warm narrator');
+	assert.equal(mp3Payload.language_code, 'en');
+	assert.equal(mp3Payload.enable_subtitle, true);
+	assert.equal(mp3Payload.silence_duration, 500);
+
+	const pcmPayload = buildPayload(
+		stubContext({
+			ssml: '<speak>Raw PCM test</speak>',
+			voice: 'multi_male_alex_v3_uranus_bigtts',
+			voice_custom: 'custom_v3_voice',
+			response_format: 'pcm',
+			sample_rate: '48000',
+			bit_rate: '64000',
+			pitch: 0,
+			silence_duration: 0,
+		}),
+		0,
+		'volna',
+		'seedTts3',
+	);
+	assert.equal(pcmPayload.ssml, '<speak>Raw PCM test</speak>');
+	assert.equal(pcmPayload.voice_custom, 'custom_v3_voice');
+	assert.equal(pcmPayload.response_format, 'pcm');
+	assert.equal(pcmPayload.sample_rate, 48000);
+	assert.equal(pcmPayload.bit_rate, undefined);
+	assert.equal(pcmPayload.pitch, undefined);
+	assert.equal(pcmPayload.silence_duration, undefined);
+});
+
+
 
 

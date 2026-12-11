@@ -181,7 +181,7 @@ Expand any domain below for module-level operation details:
 <summary><strong>3. Voice, Music, Dubbing &amp; Text (VOLNA · ORKESTR · NEPTUNE · PLUTO · DOLA)</strong></summary>
 
 ### VOLNA
-- Text-to-speech, dialogue TTS, turbo TTS, ElevenLabs v4 / v4 Turbo, Google Gemini 3.1 & 3.8 TTS, BytePlus Seed Audio 1.0 and 1.5 (text, references, track separation, video dubbing), xAI Grok TTS/STT, Google Gemini 3.5 STT, sound effects, audio isolation, voice clone, voice design, dubbing, and voice/model/usage lookups.
+- Text-to-speech, dialogue TTS, turbo TTS, ElevenLabs v4 / v4 Turbo, ByteDance Seed TTS 3.0 (multilingual TTS with presets, speed/volume/pitch, style instructions, dialect boost, subtitles, and MP3/OGG Opus/PCM outputs), Google Gemini 3.1 & 3.8 TTS, BytePlus Seed Audio 1.0 and 1.5 (text, references, track separation, video dubbing), xAI Grok TTS/STT, Google Gemini 3.5 STT, sound effects, audio isolation, voice clone, voice design, dubbing, and voice/model/usage lookups.
 
 For Seed Audio 1.5, choose an audio task and enter its prompt or public HTTPS media URLs. Use **Additional JSON** for audio configuration, watermarking, a dubbing glossary or custom subtitles. Select **Native Content in Additional JSON** to supply the full content array. Submission returns a task ID. Use **Wait for Completion** or **Get Task** to read the media. If the wait expires, use the returned task ID to resume checking. The primary track is available in `audioUrl`. The `task_result` object contains `audios`, `videos`, `subtitles`, and `subtitles_source`.
 

@@ -523,6 +523,8 @@ function defaultBodyOperation(endpointKey: string): string | null {
 			return 'seed-audio-1-0';
 		case 'volna.seedAudio15':
 			return 'seed-audio-1-5';
+		case 'volna.seedTts3':
+			return 'seed-tts-3-0';
 		case 'volna.xaiTts':
 			return 'xai-text-to-speech';
 		case 'volna.xaiTranscribe':

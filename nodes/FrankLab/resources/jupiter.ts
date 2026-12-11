@@ -421,6 +421,11 @@ export const jupiterResource: FrankLabResourceDefinition = {
 				name: "Nano Banana 2.1",
 				value: "gemini-nano-banana-2.1",
 				action: "Use Nano Banana 2.1"
+			},
+			{
+				name: "Nano Banana 3",
+				value: "gemini-nano-banana-3",
+				action: "Use Nano Banana 3"
 			}
 		],
 		displayOptions: {
@@ -457,12 +462,52 @@ export const jupiterResource: FrankLabResourceDefinition = {
 				name: "4K",
 				value: "4K",
 				action: "Render at 4K"
+			},
+			{
+				name: "8K",
+				value: "8K",
+				action: "Render at 8K (Nano Banana 3 only)"
 			}
 		],
 		displayOptions: {
 			show: {
 				operation: [
 					"geminiImage"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Background",
+		name: "background",
+		type: "options",
+		noDataExpression: true,
+		default: "auto",
+		description: "Background mode for Nano Banana 3 (native RGBA PNG transparency)",
+		options: [
+			{
+				name: "Auto",
+				value: "auto",
+				action: "Use automatic background"
+			},
+			{
+				name: "Opaque",
+				value: "opaque",
+				action: "Render opaque background"
+			},
+			{
+				name: "Transparent",
+				value: "transparent",
+				action: "Render transparent PNG background"
+			}
+		],
+		displayOptions: {
+			show: {
+				operation: [
+					"geminiImage"
+				],
+				model_id: [
+					"gemini-nano-banana-3"
 				]
 			}
 		}
