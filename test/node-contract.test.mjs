@@ -217,10 +217,35 @@ test('hotCoffe createVideo maps operation and model variant fields', () => {
 	assert.equal(payload.resolution, '1080p');
 });
 
-test('neptune textToSpeech carries text and voice', () => {
-	const payload = buildPayload(stubContext({ text: 'Hello there', voice: 'alloy' }), 0, 'neptune', 'textToSpeech');
-	assert.equal(payload.text, 'Hello there');
-	assert.equal(payload.voice, 'alloy');
+test('neptune textToSpeech carries voice_id, voice_language, voice_speed and migrates legacy voice', () => {
+	const direct = buildPayload(
+		stubContext({ text: 'Hello there', voice_id: 'genshin_vindi2', voice_language: 'en', voice_speed: 1.1 }),
+		0,
+		'neptune',
+		'textToSpeech',
+	);
+	assert.equal(direct.text, 'Hello there');
+	assert.equal(direct.voice_id, 'genshin_vindi2');
+	assert.equal(direct.voice_language, 'en');
+	assert.equal(direct.voice_speed, 1.1);
+
+	const migrated = buildPayload(stubContext({ text: 'Hello there', voice: 'genshin_vindi2' }), 0, 'neptune', 'textToSpeech');
+	assert.equal(migrated.text, 'Hello there');
+	assert.equal(migrated.voice_id, 'genshin_vindi2');
+	assert.equal(migrated.voice, undefined);
+});
+
+test('mercury identifyFace carries video_url or video_id', () => {
+	const byUrl = buildPayload(stubContext({ video_url: 'https://cdn.example.com/face.mp4' }), 0, 'mercury', 'identifyFace');
+	assert.equal(byUrl.video_url, 'https://cdn.example.com/face.mp4');
+	const byId = buildPayload(stubContext({ video_id: 'vid_123' }), 0, 'mercury', 'identifyFace');
+	assert.equal(byId.video_id, 'vid_123');
+});
+
+test('pluto textToAudio carries prompt and duration', () => {
+	const payload = buildPayload(stubContext({ prompt: 'gentle rain on glass', duration: '5' }), 0, 'pluto', 'textToAudio');
+	assert.equal(payload.prompt, 'gentle rain on glass');
+	assert.equal(payload.duration, '5');
 });
 
 test('pluto videoToAudio carries the video URL', () => {
@@ -1427,6 +1452,48 @@ test('volna seedTts3 builds canonical Seed TTS 3.0 payloads and omits pcm bit_ra
 	assert.equal(pcmPayload.bit_rate, undefined);
 	assert.equal(pcmPayload.pitch, undefined);
 	assert.equal(pcmPayload.silence_duration, undefined);
+});
+
+test('real n8n getNodeParameter strict fallback (throws when fallback is undefined) succeeds for buildPayload and Alibaba HappyWan', async () => {
+	function strictN8nContext(params) {
+		return {
+			getNodeParameter(name, _itemIndex, fallback) {
+				if (Object.prototype.hasOwnProperty.call(params, name)) return params[name];
+				if (fallback === undefined) {
+					throw new Error(`Could not get parameter "${name}"`);
+				}
+				return fallback;
+			},
+		};
+	}
+
+	assert.deepEqual(buildPayload(strictN8nContext({}), 0, 'volna', 'listSeedTts3VoicesRpc'), {});
+	const ttsPayload = buildPayload(
+		strictN8nContext({ text: 'Strict n8n test', voice: 'multi_male_alex_v3_uranus_bigtts' }),
+		0,
+		'volna',
+		'seedTts3',
+	);
+	assert.equal(ttsPayload.text, 'Strict n8n test');
+	assert.equal(ttsPayload.voice, 'multi_male_alex_v3_uranus_bigtts');
+
+	const nb3Payload = buildPayload(
+		strictN8nContext({ model_id: 'gemini-nano-banana-3', prompt: 'Cube', image_size: '1K', execution_mode: 'economy_rail' }),
+		0,
+		'jupiter',
+		'geminiImage',
+	);
+	assert.equal(nb3Payload.model_id, 'gemini-nano-banana-3');
+	assert.equal(nb3Payload.execution_mode, 'economy_rail');
+
+	const { buildAlibabaPayload } = await import('../dist/nodes/FrankLab/resources/alibaba.js');
+	const happyWanPayload = buildAlibabaPayload(
+		strictN8nContext({ model: 'happywan', prompt: 'Strict HappyWan test' }),
+		0,
+		'generateVideo',
+	);
+	assert.equal(happyWanPayload.model, 'happywan');
+	assert.equal(happyWanPayload.returnLastFrame, undefined);
 });
 
 

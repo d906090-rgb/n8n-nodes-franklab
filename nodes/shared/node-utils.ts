@@ -374,6 +374,8 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 		'text',
 		'voice_id',
 		'voice_id_2',
+		'voice_language',
+		'voice_speed',
 		'model_id',
 		'language_code',
 		'stability',
@@ -678,7 +680,7 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 	];
 
 	for (const field of simpleFields) {
-		let value = context.getNodeParameter(field, itemIndex, undefined) as unknown;
+		let value = context.getNodeParameter(field, itemIndex, null) as unknown;
 		if (Array.isArray(value)) {
 			const cleaned = value
 				.map((item) => (typeof item === 'string' ? item.trim() : item))
@@ -725,6 +727,16 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 	}
 	if (moduleName === 'jupiter' && operation === 'geminiImage' && (payload.background === 'auto' || payload.background === '')) {
 		delete payload.background;
+	}
+	if (moduleName === 'neptune' && operation === 'textToSpeech') {
+		if (
+			(payload.voice_id === undefined || payload.voice_id === '') &&
+			typeof payload.voice === 'string' &&
+			payload.voice.trim()
+		) {
+			payload.voice_id = payload.voice.trim();
+			delete payload.voice;
+		}
 	}
 	if (moduleName === 'volna' && operation === 'seedTts3') {
 		if (typeof payload.sample_rate === 'string' && payload.sample_rate.trim()) {

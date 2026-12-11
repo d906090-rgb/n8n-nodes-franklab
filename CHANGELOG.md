@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.4 (2026-12-11)
+
+Fix three live n8n 3.5.6 E2E schema bugs across `MERCURY`, `NEPTUNE`, and `PLUTO`:
+
+- **MERCURY (`identifyFace`)**: replace the invalid `image_url` field with `video_url` and optional `video_id` to match `POST /v1/videos/identify-face`.
+- **NEPTUNE (`textToSpeech`)**: send `voice_id` (with backward-compatible migration from legacy `voice`), plus optional `voice_language` and `voice_speed` to match `POST /v1/audio/tts`.
+- **PLUTO (`textToAudio`)**: add the required `duration` field (default `"5"`, range `3.0` to `10.0` seconds) to match `POST /v1/audio/text-to-audio`.
+
+## 0.8.3 (2026-12-11)
+
+Fix live n8n 3.x runtime compatibility for optional/hidden node parameters:
+
+- **Shared `buildPayload` (`node-utils.ts`) & Alibaba `HappyWan` (`alibaba.ts`)**: pass `null` instead of `undefined` as the `fallbackValue` to `context.getNodeParameter(...)` so real n8n runtimes (which throw `Could not get parameter "<name>"` when `fallbackValue === undefined` for hidden/unset fields) resolve omitted parameters cleanly.
+- **Regression test**: added a strict real-n8n `getNodeParameter` contract test enforcing non-`undefined` fallbacks on omitted fields.
+
 ## 0.8.2 (2026-12-10)
 
 ByteDance Seed TTS 3.0 (`doubao-seed-tts-3-0`) support in the `VOLNA` resource (`seedTts3` and `listSeedTts3VoicesRpc`):

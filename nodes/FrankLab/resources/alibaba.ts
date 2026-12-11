@@ -70,7 +70,7 @@ export function buildAlibabaPayload(context: IExecuteFunctions, itemIndex: numbe
 			const outputFormat = context.getNodeParameter('outputFormat', itemIndex, '') as string;
 			if (outputFormat) payload.outputFormat = outputFormat;
 
-			const returnLastFrame = context.getNodeParameter('returnLastFrame', itemIndex, undefined) as boolean | undefined;
+			const returnLastFrame = context.getNodeParameter('returnLastFrame', itemIndex, null) as boolean | null;
 			if (typeof returnLastFrame === 'boolean') payload.returnLastFrame = returnLastFrame;
 
 			const durationSeconds = payload.durationSeconds;

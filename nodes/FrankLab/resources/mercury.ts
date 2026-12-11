@@ -34,7 +34,7 @@ export const mercuryResource: FrankLabResourceDefinition = {
 	{
 		name: "Identify Face",
 		value: "identifyFace",
-		action: "Identify faces in an image"
+		action: "Identify faces in a video"
 	},
 	{
 		name: "Lip Sync",
@@ -77,12 +77,25 @@ export const mercuryResource: FrankLabResourceDefinition = {
 		}
 	},
 	{
-		displayName: "Image URL",
-		name: "image_url",
+		displayName: "Video URL",
+		name: "video_url",
 		type: "string",
 		default: "",
-		required: true,
-		description: "Public http(s) image for face identification",
+		description: "Public http(s) video URL for face identification (or provide Video ID)",
+		displayOptions: {
+			show: {
+				operation: [
+					"identifyFace"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Video ID",
+		name: "video_id",
+		type: "string",
+		default: "",
+		description: "Optional provider video ID for face identification (alternative to Video URL)",
 		displayOptions: {
 			show: {
 				operation: [
