@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.2 (2026-12-10)
+
+ByteDance Seed TTS 3.0 (`doubao-seed-tts-3-0`) support in the `VOLNA` resource (`seedTts3` and `listSeedTts3VoicesRpc`):
+
+- **VOLNA (`seedTts3`)**: added ByteDance Seed TTS 3.0 text-to-speech synthesis via `/make/volna/tts` (`operation: "seed-tts-3-0"`) with verified v3 multilingual preset voices, custom preset voice ID override, `mp3`/`ogg_opus`/`pcm` response formats, prosody controls (`speed`, `volume`, `pitch`, `instructions`), `language_code`, `sample_rate`, `bit_rate`, `enable_subtitle` word-level alignment, `ssml`, and `silence_duration`.
+- **VOLNA (`listSeedTts3VoicesRpc`)**: added `GET /make/volna/seed-tts-3/voices-rpc` voice catalog operation.
+
+## 0.8.1 (2026-12-09)
+
+Google Gemini Nano Banana 3 (`gemini-nano-banana-3`) support in the `JUPITER` resource (`geminiImage`):
+
+- **JUPITER (`geminiImage`)**: added `Nano Banana 3` (`gemini-nano-banana-3`) to `Gemini Model` (`model_id`), added `8K` to `Image Size` (`image_size`), and added `Background` (`auto` / `opaque` / `transparent` native RGBA PNG, scoped to `gemini-nano-banana-3` with automatic omission when set to `auto`).
+
 ## 0.8.0 (2026-12-08)
 
 Alibaba HappyWan (`happywan` and `happywan-prime`) All-in-One video integration:

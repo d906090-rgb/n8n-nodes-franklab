@@ -518,13 +518,37 @@ test('client sets default Volna v4, Seed Audio, xAI, Google STT operations and V
 
 	await client.request('volna.textToSpeechV4', { text: 'Hi', voice_id: 'v1' });
 	await client.request('volna.seedAudio', { text_prompt: 'Calm voice' });
+	await client.request('volna.seedTts3', { text: 'Hello Seed TTS 3.0', voice_id: 'en_male_m18_moor_moon_bigtts_v3_uranus_bigtts' });
 	await client.request('volna.xaiTranscribe', { audio_url: 'https://cdn.example.com/a.mp3' });
 	await client.request('variantPack.create', { videoUrl: 'https://cdn.example.com/v.mp4', copies: 5, variantPreset: 'standard' });
 
 	assert.equal(sent[0].body.operation, 'text-to-speech-v4');
 	assert.equal(sent[1].body.operation, 'seed-audio-1-0');
-	assert.equal(sent[2].body.operation, 'xai-speech-to-text');
-	assert.equal(sent[3].body.operation, 'variant_pack');
+	assert.equal(sent[2].body.operation, 'seed-tts-3-0');
+	assert.equal(sent[3].body.operation, 'xai-speech-to-text');
+	assert.equal(sent[4].body.operation, 'variant_pack');
+});
+
+test('client lists VOLNA Seed TTS 3.0 voice presets through the dedicated voices-rpc route', async () => {
+	const calls = [];
+	const client = createFrankLabClient({
+		baseUrl: 'https://apergrex.ru',
+		apiKey: 'test_public_key',
+		fetch: async (url, init) => {
+			calls.push({ url, init });
+			return jsonResponse({
+				code: 200,
+				data: [{ name: 'Tim (EN Male)', value: 'en_male_tim_uranus_bigtts_v3_uranus_bigtts' }],
+			});
+		},
+	});
+
+	const result = await client.request('volna.listSeedTts3VoicesRpc');
+
+	assert.equal(calls[0].url, 'https://apergrex.ru/franklab/api/make/volna/seed-tts-3/voices-rpc');
+	assert.equal(calls[0].init.method, 'GET');
+	assert.equal(calls[0].init.headers['X-API-Key'], 'test_public_key');
+	assert.equal(Array.isArray(result.items), true);
 });
 
 test('Seed Audio 1.5 returns a pending task ID and reads final media from the VOLNA status route', async () => {

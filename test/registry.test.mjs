@@ -34,6 +34,8 @@ test('registry covers all first-wave module operations with route families and a
 		'volna.textToSpeech',
 		'volna.textToDialogue',
 		'volna.textToSpeechTurbo',
+		'volna.seedTts3',
+		'volna.listSeedTts3VoicesRpc',
 		'volna.googleTts',
 		'volna.transcribe',
 		'volna.soundEffect',

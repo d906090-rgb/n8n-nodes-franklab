@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          registry-url: https://registry.npmjs.org
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -28,4 +29,6 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run scan
-      - run: npm publish --ignore-scripts --provenance --access public --loglevel=verbose
+      - run: npm run release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
