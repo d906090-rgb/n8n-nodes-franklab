@@ -11,6 +11,7 @@ import { holstResource } from './holst';
 import { hotCoffeResource } from './hotCoffe';
 import { jupiterResource } from './jupiter';
 import { kleyResource } from './kley';
+import { kling45Resource } from './kling45';
 import { kusokResource } from './kusok';
 import { magi2Resource } from './magi2';
 import { marsResource } from './mars';
@@ -22,6 +23,7 @@ import { narezkaResource } from './narezka';
 import { neptuneResource } from './neptune';
 import { omniResource } from './omni';
 import { orkestrResource } from './orkestr';
+import { pixverseResource } from './pixverse';
 import { plastinkaResource } from './plastinka';
 import { plutoResource } from './pluto';
 import { saturnResource } from './saturn';
@@ -49,6 +51,7 @@ export const FRANKLAB_RESOURCES: readonly FrankLabResourceDefinition[] = [
 	hotCoffeResource,
 	jupiterResource,
 	kleyResource,
+	kling45Resource,
 	kusokResource,
 	magi2Resource,
 	marsResource,
@@ -60,6 +63,7 @@ export const FRANKLAB_RESOURCES: readonly FrankLabResourceDefinition[] = [
 	neptuneResource,
 	omniResource,
 	orkestrResource,
+	pixverseResource,
 	plastinkaResource,
 	plutoResource,
 	saturnResource,
