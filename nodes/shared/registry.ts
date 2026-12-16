@@ -33,7 +33,9 @@ export type FrankLabModule =
 	| 'vidu'
 	| 'muse'
 	| 'seedanceExt'
-	| 'veoLite';
+	| 'veoLite'
+	| 'kling45'
+	| 'pixverse';
 export type AuthHeader = 'Authorization' | 'X-API-Key';
 export type HttpMethod = 'GET' | 'POST' | 'DELETE' | 'PATCH';
 export type ResponseEnvelope = 'successData' | 'codeData';
@@ -854,6 +856,13 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'seedanceExt.getStatus': jobsEndpoint('seedanceExt', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
 	'veoLite.createVideo': jobsEndpoint('veoLite', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Veo 3.1 Lite video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'veo3.1-lite' }),
 	'veoLite.getStatus': jobsEndpoint('veoLite', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
+	'kling45.createVideo': makeCapabilityEndpoint('kling45', 'franklab-kling45', 'createVideo', 'POST', '/make/kling45/videos', 'Kling 4.5 Preview video payload'),
+	'kling45.draftToVideo': makeCapabilityEndpoint('kling45', 'franklab-kling45', 'draftToVideo', 'POST', '/make/kling45/videos', 'Kling 4.5 Preview 480p draft-to-1080p payload'),
+	'kling45.estimate': makeCapabilityEndpoint('kling45', 'franklab-kling45', 'estimate', 'POST', '/make/kling45/estimate', 'Kling 4.5 Preview estimate-only payload', { costFields: [] }),
+	'kling45.getStatus': makeCapabilityEndpoint('kling45', 'franklab-kling45', 'getStatus', 'GET', '/make/kling45/status/:taskId', 'taskId path parameter'),
+	'pixverse.createVideo': makeCapabilityEndpoint('pixverse', 'franklab-pixverse', 'createVideo', 'POST', '/make/pixverse/videos', 'PixVerse V7 video payload'),
+	'pixverse.estimate': makeCapabilityEndpoint('pixverse', 'franklab-pixverse', 'estimate', 'POST', '/make/pixverse/estimate', 'PixVerse V7 estimate-only payload', { costFields: [] }),
+	'pixverse.getStatus': makeCapabilityEndpoint('pixverse', 'franklab-pixverse', 'getStatus', 'GET', '/make/pixverse/status/:taskId', 'taskId path parameter'),
 	'dola.generate': makeCapabilityEndpoint('dola', 'franklab-dola', 'generate', 'POST', '/make/dola/generate', 'LLM prompt payload', { guard: 'DolaApiKeyGuard' }),
 	'dola.listModels': makeCapabilityEndpoint('dola', 'franklab-dola', 'listModels', 'GET', '/make/dola/models', 'none', { guard: 'DolaApiKeyGuard', outputExtractor: LIST_OUTPUT, costFields: [] }),
 	'dola.fileFromUrl': makeCapabilityEndpoint('dola', 'franklab-dola', 'fileFromUrl', 'POST', '/make/dola/files/from-url', 'public file URL payload', { guard: 'DolaApiKeyGuard', outputExtractor: PROFILE_OUTPUT, costFields: [] }),
@@ -1289,6 +1298,8 @@ export const MODULE_OPERATIONS: Record<FrankLabModule, string[]> = {
 	muse: ['createVideo', 'getStatus'],
 	seedanceExt: ['createVideo', 'createDraft', 'finalizeDraft', 'getStatus'],
 	veoLite: ['createVideo', 'getStatus'],
+	kling45: ['createVideo', 'draftToVideo', 'estimate', 'getStatus'],
+	pixverse: ['createVideo', 'estimate', 'getStatus'],
 };
 
 export function getEndpoint(key: string): EndpointDefinition {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 (2026-12-16)
+
+- Added `Kling 4.5 Preview` resource (`createVideo`, `draftToVideo`, `estimate`, `getStatus`) for 3-45s 480p/1080p text-to-video, first/last frame image-to-video, and 480p draft-to-1080p finalization.
+- Added `PixVerse V7` resource (`createVideo`, `estimate`, `getStatus`) for 3-60s 480p-2K text-to-video, single-image image-to-video, and multimodal Fusion video generation with optional audio.
+
 ## 0.9.0 (2026-12-16)
 
 Expanded the `Social` resource to 22 supported social networks and added hybrid article tags/categories support:

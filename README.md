@@ -294,6 +294,7 @@ npm run scan
 
 ## Version History
 
+- **`0.10.0`**: Added `Kling 4.5 Preview` (`createVideo`, `draftToVideo`, `estimate`, `getStatus`) and `PixVerse V7` (`createVideo`, `estimate`, `getStatus`) resources.
 - **`0.9.0`**: Expanded `Social` to 22 platforms by adding `discord`, `slack`, `mastodon`, `ghost`, `telegraph`, `devto`, `hashnode`, and `setka` (`publish`, `listAccounts`, `manageReleases`), plus optional `articleCategories` tags/rubrics on `publish`.
 - **`0.8.4`**: Fixed live E2E schema mismatches for `MERCURY` (`identifyFace` now accepts `video_url` / `video_id`), `NEPTUNE` (`textToSpeech` now sends `voice_id` with `voice_language` / `voice_speed` and legacy `voice` compatibility), and `PLUTO` (`textToAudio` now exposes required `duration`).
 - **`0.8.3`**: Fixed live n8n 3.x runtime compatibility by passing `null` instead of `undefined` as the `getNodeParameter` fallback for optional/hidden fields in `buildPayload` and `Alibaba HappyWan`, preventing `Could not get parameter "imageUrl"` errors on real n8n executions.
