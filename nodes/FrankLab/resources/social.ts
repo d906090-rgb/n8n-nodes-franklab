@@ -83,7 +83,7 @@ export const socialResource: FrankLabResourceDefinition = {
 	{
 		name: "Publish Post",
 		value: "publish",
-		action: "Publish or schedule media on one of 14 social networks"
+		action: "Publish or schedule posts on one of 22 social networks"
 	},
 	{
 		name: "Submit Multipost",
@@ -106,9 +106,29 @@ export const socialResource: FrankLabResourceDefinition = {
 				action: "Select BlueSky"
 			},
 			{
+				name: "DEV Community",
+				value: "devto",
+				action: "Select DEV Community"
+			},
+			{
+				name: "Discord",
+				value: "discord",
+				action: "Select Discord"
+			},
+			{
 				name: "Facebook",
 				value: "facebook",
 				action: "Select Facebook"
+			},
+			{
+				name: "Ghost",
+				value: "ghost",
+				action: "Select Ghost"
+			},
+			{
+				name: "Hashnode",
+				value: "hashnode",
+				action: "Select Hashnode"
 			},
 			{
 				name: "Instagram",
@@ -119,6 +139,11 @@ export const socialResource: FrankLabResourceDefinition = {
 				name: "LinkedIn",
 				value: "linkedin",
 				action: "Select LinkedIn"
+			},
+			{
+				name: "Mastodon",
+				value: "mastodon",
+				action: "Select Mastodon"
 			},
 			{
 				name: "MAX",
@@ -136,9 +161,24 @@ export const socialResource: FrankLabResourceDefinition = {
 				action: "Select Pinterest"
 			},
 			{
+				name: "Setka (hh.ru)",
+				value: "setka",
+				action: "Select Setka (hh.ru)"
+			},
+			{
+				name: "Slack",
+				value: "slack",
+				action: "Select Slack"
+			},
+			{
 				name: "Telegram",
 				value: "telegram",
 				action: "Select Telegram"
+			},
+			{
+				name: "Telegraph",
+				value: "telegraph",
+				action: "Select Telegraph"
 			},
 			{
 				name: "Threads",
@@ -199,9 +239,29 @@ export const socialResource: FrankLabResourceDefinition = {
 				action: "Select BlueSky"
 			},
 			{
+				name: "DEV Community",
+				value: "devto",
+				action: "Select DEV Community"
+			},
+			{
+				name: "Discord",
+				value: "discord",
+				action: "Select Discord"
+			},
+			{
 				name: "Facebook",
 				value: "facebook",
 				action: "Select Facebook"
+			},
+			{
+				name: "Ghost",
+				value: "ghost",
+				action: "Select Ghost"
+			},
+			{
+				name: "Hashnode",
+				value: "hashnode",
+				action: "Select Hashnode"
 			},
 			{
 				name: "Instagram",
@@ -212,6 +272,11 @@ export const socialResource: FrankLabResourceDefinition = {
 				name: "LinkedIn",
 				value: "linkedin",
 				action: "Select LinkedIn"
+			},
+			{
+				name: "Mastodon",
+				value: "mastodon",
+				action: "Select Mastodon"
 			},
 			{
 				name: "MAX",
@@ -229,9 +294,24 @@ export const socialResource: FrankLabResourceDefinition = {
 				action: "Select Pinterest"
 			},
 			{
+				name: "Setka (hh.ru)",
+				value: "setka",
+				action: "Select Setka (hh.ru)"
+			},
+			{
+				name: "Slack",
+				value: "slack",
+				action: "Select Slack"
+			},
+			{
 				name: "Telegram",
 				value: "telegram",
 				action: "Select Telegram"
+			},
+			{
+				name: "Telegraph",
+				value: "telegraph",
+				action: "Select Telegraph"
 			},
 			{
 				name: "Threads",
@@ -278,7 +358,7 @@ export const socialResource: FrankLabResourceDefinition = {
 		name: "media",
 		type: "string",
 		default: "",
-		description: "Public https:// media URL or FrankLab stored file UUID",
+		description: "Public https:// media URL or FrankLab stored file UUID (optional for text-only posts on MAX, Discord, Mastodon, Ghost, Hashnode, Setka; omit for Slack, Telegraph, DEV Community)",
 		displayOptions: {
 			show: {
 				operation: [
@@ -419,10 +499,26 @@ export const socialResource: FrankLabResourceDefinition = {
 		}
 	},
 	{
-		displayName: "Article Title (Yandex Zen)",
+		displayName: "Article Title",
 		name: "articleTitle",
 		type: "string",
 		default: "",
+		description: "Article title (required for Yandex Zen; optional for Ghost, Telegraph, DEV Community, Hashnode)",
+		displayOptions: {
+			show: {
+				operation: [
+					"publish",
+					"manage"
+				]
+			}
+		}
+	},
+	{
+		displayName: "Article Categories / Tags",
+		name: "articleCategories",
+		type: "string",
+		default: "",
+		description: "Comma-separated categories or tags (Yandex Zen, Ghost, DEV Community, Hashnode)",
 		displayOptions: {
 			show: {
 				operation: [

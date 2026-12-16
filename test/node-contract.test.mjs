@@ -1496,6 +1496,37 @@ test('real n8n getNodeParameter strict fallback (throws when fallback is undefin
 	assert.equal(happyWanPayload.returnLastFrame, undefined);
 });
 
+test('social publish forwards articleTitle and articleCategories for hybrid rails and allows text-only Slack without media', () => {
+	const ghostPayload = buildPayload(
+		stubContext({
+			platform: 'ghost',
+			caption: '# Release Notes\n\nBody text.',
+			articleTitle: 'Release Notes',
+			articleCategories: 'engineering, releases',
+		}),
+		0,
+		'social',
+		'publish',
+	);
+	assert.equal(ghostPayload.platform, 'ghost');
+	assert.equal(ghostPayload.articleTitle, 'Release Notes');
+	assert.equal(ghostPayload.articleCategories, 'engineering, releases');
+	assert.equal(ghostPayload.media, undefined);
+
+	const slackPayload = buildPayload(
+		stubContext({
+			platform: 'slack',
+			caption: 'Deployment complete',
+		}),
+		0,
+		'social',
+		'publish',
+	);
+	assert.equal(slackPayload.platform, 'slack');
+	assert.equal(slackPayload.caption, 'Deployment complete');
+	assert.equal(slackPayload.media, undefined);
+});
+
 
 
 

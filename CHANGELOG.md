@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (2026-12-16)
+
+Expanded the `Social` resource to 22 supported social networks and added hybrid article tags/categories support:
+
+- **Social (`publish`, `listAccounts`, `manageReleases`)**: added 8 new self-serve autoposting platforms — **Discord** (`discord`), **Slack** (`slack`), **Mastodon** (`mastodon`), **Ghost** (`ghost`), **Telegraph** (`telegraph`), **DEV Community** (`devto`), **Hashnode** (`hashnode`), and **Setka (hh.ru)** (`setka`).
+- **Social (`publish`)**: added optional `articleCategories` (comma-separated tags/rubrics) alongside `articleTitle` for hybrid article publishing (`ghost`, `devto`, `hashnode`, `yandex_zen`).
+
 ## 0.8.4 (2026-12-11)
 
 Fix three live n8n 3.5.6 E2E schema bugs across `MERCURY`, `NEPTUNE`, and `PLUTO`:

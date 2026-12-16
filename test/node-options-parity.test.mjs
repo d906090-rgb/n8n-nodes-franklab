@@ -64,3 +64,45 @@ test('every resource-scoped field displayOptions reference only real operation v
 		}
 	}
 });
+
+test('social resource exposes all 22 platforms alphabetically and articleCategories field (strict ASCII/Latin)', () => {
+	const expectedPlatforms = [
+		'bluesky',
+		'devto',
+		'discord',
+		'facebook',
+		'ghost',
+		'hashnode',
+		'instagram',
+		'linkedin',
+		'mastodon',
+		'max',
+		'ok',
+		'pinterest',
+		'setka',
+		'slack',
+		'telegram',
+		'telegraph',
+		'threads',
+		'tiktok',
+		'vk',
+		'wordpress',
+		'yandex_zen',
+		'youtube',
+	];
+	const socialPlatformProps = description.properties.filter(
+		(property) => property.name === 'platform' && property.displayOptions?.show?.resource?.includes('social'),
+	);
+	assert.equal(socialPlatformProps.length, 2, 'social exposes Platform and Platform Filter dropdowns');
+	for (const prop of socialPlatformProps) {
+		const values = prop.options.map((opt) => opt.value).filter((v) => v !== '');
+		assert.deepEqual(values, expectedPlatforms, `${prop.displayName} must list all 22 platforms`);
+		for (const opt of prop.options) {
+			assert.doesNotMatch(opt.name, /[\u0400-\u04FF]/, `${opt.name} must not contain Cyrillic`);
+		}
+	}
+	const categoriesProp = description.properties.find(
+		(property) => property.name === 'articleCategories' && property.displayOptions?.show?.resource?.includes('social'),
+	);
+	assert.ok(categoriesProp, 'social exposes articleCategories field');
+});

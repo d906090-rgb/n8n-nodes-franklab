@@ -71,7 +71,7 @@ Add **FrankLab**, pick any **Resource** (e.g., `JUPITER`, `MARS`, `KLEY`, `VOLNA
 | **Voice, Music, Dubbing & LLM** | `VOLNA`, `ORKESTR`, `NEPTUNE`, `PLUTO`, `DOLA` | ElevenLabs v4, Gemini 3.8 TTS, Seed Audio, Grok TTS/STT, voice cloning/design & dubbing (`VOLNA`), Suno v1/v2 + Google Lyria music (`ORKESTR`), video-synced foley (`PLUTO`), and MOON GPT structured JSON (`DOLA`) |
 | **FFmpeg Montage & Captions** | `KLEY`, `PLASTINKA`, `SUFLER`, `TextSticker`, `Narezka`, `VariantPack` | Hardware-pinned FFmpeg 8.1.2 stabilization, split-screen, slow-mo, HDR→SDR, ProRes/DNxHR, chroma key & BRIA video BG (`KLEY`), EBU R128 loudness & audio samples (`PLASTINKA`), burned-in styled captions (`SUFLER`), vertical smart clipping (`Narezka`), and 2–100 unique ad variants (`VariantPack`) |
 | **Avatars & Multi-Element** | `HeyGen Agent`, `VENUS`, `MERCURY`, `KUSOK`, `TITAN`, `ARIES` | Prompt-to-avatar Video Agent (`HeyGen Agent`), talking-portrait synthesis (`VENUS`), lip-sync (`MERCURY`), reusable character/voice libraries & Moon H5 verification (`KUSOK`), staged multi-element composition (`TITAN`), and historical try-on status (`ARIES`) |
-| **Social Publishing & Trust** | `Social`, `C2PA` | Schedule, pre-moderate, multipost, and read analytics across **14 social platforms** (`YouTube`, `Instagram`, `TikTok`, `Telegram`, `VK`, `Facebook`, `Threads`, `Pinterest`, `LinkedIn`, `Bluesky`, `WordPress`, `OK`, `Yandex Zen`, `MAX`) + synchronous free **C2PA Content Credentials** verification & signing profiles |
+| **Social Publishing & Trust** | `Social`, `C2PA` | Schedule, pre-moderate, multipost, and read analytics across **22 social platforms** (`YouTube`, `Instagram`, `TikTok`, `Telegram`, `VK`, `Facebook`, `Threads`, `Pinterest`, `LinkedIn`, `Bluesky`, `WordPress`, `OK`, `Yandex Zen`, `MAX`, `Discord`, `Slack`, `Mastodon`, `Ghost`, `Telegraph`, `DEV Community`, `Hashnode`, `Setka (hh.ru)`) + synchronous free **C2PA Content Credentials** verification & signing profiles |
 
 ---
 
@@ -249,7 +249,7 @@ For Seed Audio 1.5, choose an audio task and enter its prompt or public HTTPS me
 <summary><strong>6. Omnichannel Social Publishing &amp; C2PA Credentials (Social · C2PA)</strong></summary>
 
 ### Social
-- Publish, schedule, or pre-moderate posts across 14 social networks (`youtube`, `instagram`, `tiktok`, `facebook`, `threads`, `pinterest`, `telegram`, `vk`, `linkedin`, `bluesky`, `wordpress`, `ok`, `yandex_zen`, `max`), multipost with `Idempotency-Key`, manage releases (`list`, `get`, `edit`, `cancel`, `retry`, `delete`, `remote_edit`, `remote_delete`), and fetch analytics insights.
+- Publish, schedule, or pre-moderate posts across 22 social networks (`youtube`, `instagram`, `tiktok`, `facebook`, `threads`, `pinterest`, `telegram`, `vk`, `linkedin`, `bluesky`, `wordpress`, `ok`, `yandex_zen`, `max`, `discord`, `slack`, `mastodon`, `ghost`, `telegraph`, `devto`, `hashnode`, `setka`), multipost with `Idempotency-Key`, manage releases (`list`, `get`, `edit`, `cancel`, `retry`, `delete`, `remote_edit`, `remote_delete`), and fetch analytics insights.
 
 ### C2PA
 - Synchronously verify Content Credentials on any public HTTPS media URL (`Valid`, `Trusted`, `Invalid`, `Unknown`, `NoManifest` — free, stateless, zero storage) and manage self-signed C2PA signer profiles (`list`, `generate`, `revoke`).
@@ -294,6 +294,7 @@ npm run scan
 
 ## Version History
 
+- **`0.9.0`**: Expanded `Social` to 22 platforms by adding `discord`, `slack`, `mastodon`, `ghost`, `telegraph`, `devto`, `hashnode`, and `setka` (`publish`, `listAccounts`, `manageReleases`), plus optional `articleCategories` tags/rubrics on `publish`.
 - **`0.8.4`**: Fixed live E2E schema mismatches for `MERCURY` (`identifyFace` now accepts `video_url` / `video_id`), `NEPTUNE` (`textToSpeech` now sends `voice_id` with `voice_language` / `voice_speed` and legacy `voice` compatibility), and `PLUTO` (`textToAudio` now exposes required `duration`).
 - **`0.8.3`**: Fixed live n8n 3.x runtime compatibility by passing `null` instead of `undefined` as the `getNodeParameter` fallback for optional/hidden fields in `buildPayload` and `Alibaba HappyWan`, preventing `Could not get parameter "imageUrl"` errors on real n8n executions.
 - **`0.8.2`**: Added ByteDance Seed TTS 3.0 (`doubao-seed-tts-3-0`) support in `VOLNA` (`seedTts3` and `listSeedTts3VoicesRpc`).

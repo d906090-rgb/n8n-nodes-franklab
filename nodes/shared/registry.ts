@@ -994,8 +994,8 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	// KUSOK — Make parity addition (unified Moon H5 verification & Seedance asset operations).
 	'kusok.moonOperation': makeCapabilityEndpoint('kusok', 'franklab-kusok', 'moonOperation', 'POST', '/make/kusok/operation', 'Moon backend operation payload ({ backend: "moon", action, ... })', { costFields: [], allowHttpStatuses: [409, 410] }),
 
-	// SOCIAL — FrankLab Social Networks (14 networks, status, manage, insights, multiposts, RPC pickers).
-	'social.publish': makeCapabilityEndpoint('social', 'franklab-social', 'publish', 'POST', '/make/social/publish', 'single-network social publish payload (14 platforms)', { checkCodeEnvelopeError: true }),
+	// SOCIAL — FrankLab Social Networks (22 networks, status, manage, insights, multiposts, RPC pickers).
+	'social.publish': makeCapabilityEndpoint('social', 'franklab-social', 'publish', 'POST', '/make/social/publish', 'single-network social publish payload (22 platforms)', { checkCodeEnvelopeError: true }),
 	'social.getStatus': makeCapabilityEndpoint('social', 'franklab-social', 'getStatus', 'GET', '/make/social/status/:releaseId', 'releaseId path parameter + optional poll query', { queryFields: ['poll'], checkCodeEnvelopeError: true }),
 	'social.listReleases': makeCapabilityEndpoint('social', 'franklab-social', 'listReleases', 'GET', '/make/social/releases', 'optional platform, status, from, to, limit, cursor query params', { outputExtractor: LIST_OUTPUT, costFields: [], queryFields: ['platform', 'status', 'from', 'to', 'limit', 'cursor'], checkCodeEnvelopeError: true }),
 	'social.manage': makeCapabilityEndpoint('social', 'franklab-social', 'manage', 'POST', '/make/social/releases/manage', 'release management payload (list|get|edit|cancel|retry|delete|remote_edit|remote_delete)', { checkCodeEnvelopeError: true }),

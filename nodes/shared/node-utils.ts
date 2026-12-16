@@ -521,6 +521,7 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 		'articleTitle',
 		'articleHtml',
 		'articleCoverUrl',
+		'articleCategories',
 		'aiDisclosure',
 		'releaseId',
 		'status',
