@@ -83,7 +83,7 @@ export const socialResource: FrankLabResourceDefinition = {
 	{
 		name: "Publish Post",
 		value: "publish",
-		action: "Publish or schedule posts on one of 22 social networks"
+		action: "Publish or schedule posts on one of 23 social networks"
 	},
 	{
 		name: "Submit Multipost",
@@ -199,6 +199,11 @@ export const socialResource: FrankLabResourceDefinition = {
 				name: "WordPress",
 				value: "wordpress",
 				action: "Select WordPress"
+			},
+			{
+				name: "X (Twitter)",
+				value: "twitter",
+				action: "Select X (Twitter)"
 			},
 			{
 				name: "Yandex Zen",
@@ -332,6 +337,11 @@ export const socialResource: FrankLabResourceDefinition = {
 				name: "WordPress",
 				value: "wordpress",
 				action: "Select WordPress"
+			},
+			{
+				name: "X (Twitter)",
+				value: "twitter",
+				action: "Select X (Twitter)"
 			},
 			{
 				name: "Yandex Zen",

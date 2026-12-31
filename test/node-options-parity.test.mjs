@@ -65,7 +65,7 @@ test('every resource-scoped field displayOptions reference only real operation v
 	}
 });
 
-test('social resource exposes all 22 platforms alphabetically and articleCategories field (strict ASCII/Latin)', () => {
+test('social resource exposes all 23 platforms alphabetically and articleCategories field (strict ASCII/Latin)', () => {
 	const expectedPlatforms = [
 		'bluesky',
 		'devto',
@@ -87,6 +87,7 @@ test('social resource exposes all 22 platforms alphabetically and articleCategor
 		'tiktok',
 		'vk',
 		'wordpress',
+		'twitter',
 		'yandex_zen',
 		'youtube',
 	];
@@ -96,7 +97,7 @@ test('social resource exposes all 22 platforms alphabetically and articleCategor
 	assert.equal(socialPlatformProps.length, 2, 'social exposes Platform and Platform Filter dropdowns');
 	for (const prop of socialPlatformProps) {
 		const values = prop.options.map((opt) => opt.value).filter((v) => v !== '');
-		assert.deepEqual(values, expectedPlatforms, `${prop.displayName} must list all 22 platforms`);
+		assert.deepEqual(values, expectedPlatforms, `${prop.displayName} must list all 23 platforms`);
 		for (const opt of prop.options) {
 			assert.doesNotMatch(opt.name, /[\u0400-\u04FF]/, `${opt.name} must not contain Cyrillic`);
 		}

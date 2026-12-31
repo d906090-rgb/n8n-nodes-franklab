@@ -811,7 +811,10 @@ export function buildPayload(context: IExecuteFunctions, itemIndex: number, modu
 		payload.taskId = payload.jobId;
 	}
 	if (moduleName === 'hotCoffe' && operation === 'createVideo') {
-		if (payload.execution_mode === 'economy_rail' && payload.operation === 'video_extend') {
+		if (
+			(payload.execution_mode === 'economy_rail' || payload.execution_mode === 'economy_rail_ext') &&
+			payload.operation === 'video_extend'
+		) {
 			throw new Error('video_extend is not supported on economy_rail');
 		}
 		if (typeof payload.video_url === 'string' && payload.video_url) {

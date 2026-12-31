@@ -100,9 +100,27 @@ export const xResource: FrankLabResourceDefinition = {
 	{
 		displayName: "Execution Mode",
 		name: "execution_mode",
-		type: "string",
+		type: "options",
 		default: "",
-		description: "Optional execution mode",
+		description: "Optional execution route (Economy Pool is a draft-tier route without automatic fallback)",
+		options: [
+			{
+				name: "Direct (Default)",
+				value: ""
+			},
+			{
+				name: "Economy Pool (Draft)",
+				value: "economy_rail"
+			},
+			{
+				name: "SuperGrok (Subscription)",
+				value: "supergrok"
+			},
+			{
+				name: "XAI API",
+				value: "xai_api"
+			}
+		],
 		displayOptions: {
 			show: {
 				operation: [

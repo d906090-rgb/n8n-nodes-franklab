@@ -34,6 +34,34 @@ export const moonResource: FrankLabResourceDefinition = {
 	},
 	fields: [
 	{
+		displayName: "Execution Mode",
+		name: "execution_mode",
+		type: "options",
+		default: "",
+		description: "Optional execution route (Economy Pool and Lite Pool are draft-tier routes without automatic fallback)",
+		options: [
+			{
+				name: "Direct (Default)",
+				value: ""
+			},
+			{
+				name: "Economy Pool (Draft)",
+				value: "economy_rail"
+			},
+			{
+				name: "Lite Pool (Extended Draft)",
+				value: "economy_rail_ext"
+			}
+		],
+		displayOptions: {
+			show: {
+				operation: [
+					"createVideo"
+				]
+			}
+		}
+	},
+	{
 		displayName: "Prompt",
 		name: "prompt",
 		type: "string",
@@ -104,6 +132,16 @@ export const moonResource: FrankLabResourceDefinition = {
 				name: "Moon 2.0 Mini",
 				value: "moon_2_0_mini",
 				action: "Use moon_2_0_mini"
+			},
+			{
+				name: "Moon 2.6 (Seedance 2.6)",
+				value: "moon_2_6",
+				action: "Use moon_2_6"
+			},
+			{
+				name: "Moon 2.6 Flash (Seedance 2.6 Flash)",
+				value: "moon_2_6_flash",
+				action: "Use moon_2_6_flash"
 			},
 			{
 				name: "Moon Base",

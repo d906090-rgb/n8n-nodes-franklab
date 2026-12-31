@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 (2026-12-31)
+
+- **MAGI-2 & MAGI-2.5 (`magi2`)**: added `540p` / `720p` / `1080p` resolution selector for `magi-2` and integrated `magi-2.5` (`1080p`, 15,000-character prompt, up to 50 reference images, 10 videos, and 10 audios) across `videoSubmit` and `videoQuote`.
+- **MUSE (`muse`)**: migrated `createVideo` and `getStatus` to `/make/muse/videos(/:taskId)` and added **Muse Video 2** (`muse-video-2`, 4-30s 720p, default) alongside legacy `muse-video`, automatically omitting `nsfw_check` on `muse-video-2`.
+- **Social (`social`)**: added **X (Twitter)** (`twitter`) as the 23rd supported social platform across `publish`, `listAccounts`, `listReleases`, `manage`, and `getConnectLink`.
+- **Seedance 2.6 family (`moon`, `seedanceExt`)**: added BytePlus Seedance 2.6 (`seedance-2-6`), Seedance 2.6 Flash (`moon_2_6_flash`), and `seedance-2.6-ext`; removed retired `seedance-2.5-ext`.
+- **3-mode `execution_mode` & Economy Pool parity**: added `direct` / `economy_rail` / `economy_rail_ext` route selectors across `Alibaba`, `DOLA` (40-LLM matrix), `Hot Coffee`, `MiniMax`, `MOON`, `OMNI`, `ORKESTR` (Suno V6 dual-track), and `X` (Grok 1.5).
+
 ## 0.10.0 (2026-12-16)
 
 - Added `Kling 4.5 Preview` resource (`createVideo`, `draftToVideo`, `estimate`, `getStatus`) for 3-45s 480p/1080p text-to-video, first/last frame image-to-video, and 480p draft-to-1080p finalization.

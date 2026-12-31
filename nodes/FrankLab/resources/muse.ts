@@ -18,6 +18,18 @@ export const museResource: FrankLabResourceDefinition = {
 	},
 	fields: [
 		{
+			displayName: 'Model',
+			name: 'model',
+			type: 'options',
+			noDataExpression: true,
+			default: 'muse-video-2',
+			options: [
+				{ name: 'Muse Video 2 (720p, 4-30s)', value: 'muse-video-2', action: 'Use Muse Video 2' },
+				{ name: 'Muse Video (Legacy, 3-15s)', value: 'muse-video', action: 'Use legacy Muse Video' },
+			],
+			displayOptions: { show: { operation: ['createVideo'] } },
+		},
+		{
 			displayName: 'Prompt',
 			name: 'prompt',
 			type: 'string',
@@ -31,7 +43,7 @@ export const museResource: FrankLabResourceDefinition = {
 			name: 'duration',
 			type: 'number',
 			default: 5,
-			description: 'Video duration in seconds (3-15)',
+			description: 'Video duration in seconds (4-30 for Muse Video 2; 3-15 for Muse Video)',
 			displayOptions: { show: { operation: ['createVideo'] } },
 		},
 		{
@@ -47,7 +59,7 @@ export const museResource: FrankLabResourceDefinition = {
 			name: 'image_url',
 			type: 'string',
 			default: '',
-			description: 'Optional public http(s) reference image URL (for up to 9 images pass image_urls in Additional JSON)',
+			description: 'Optional public http(s) reference image URL (for multiple images or multimodal refs pass image_urls / reference_videos / reference_audios in Additional JSON)',
 			displayOptions: { show: { operation: ['createVideo'] } },
 		},
 		{
@@ -55,8 +67,8 @@ export const museResource: FrankLabResourceDefinition = {
 			name: 'nsfw_check',
 			type: 'boolean',
 			default: true,
-			description: 'Whether to enable upstream safety screening',
-			displayOptions: { show: { operation: ['createVideo'] } },
+			description: 'Whether to enable upstream safety screening (legacy Muse Video only)',
+			displayOptions: { show: { operation: ['createVideo'], model: ['muse-video'] } },
 		},
 	],
 };
