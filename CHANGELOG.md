@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.1 (2026-12-31)
+
+Backward-compatibility fixes for existing v1 workflows per n8n Creator Portal review:
+
+- **Seedance Ext (`seedanceExt`)**: restored the `Seedance 2.5 Ext` (`seedance-2.5-ext`) option in the Model list so existing v1 workflows remain valid.
+- **MUSE (`muse`)**: kept `muse-video` (3-15s, with `nsfw_check` enabled) as the default Model so existing workflows without an explicit `model` field keep their original behavior, while `muse-video-2` (720p, 4-30s) remains selectable.
+
 ## 0.11.0 (2026-12-31)
 
 - **MAGI-2 & MAGI-2.5 (`magi2`)**: added `540p` / `720p` / `1080p` resolution selector for `magi-2` and integrated `magi-2.5` (`1080p`, 15,000-character prompt, up to 50 reference images, 10 videos, and 10 audios) across `videoSubmit` and `videoQuote`.

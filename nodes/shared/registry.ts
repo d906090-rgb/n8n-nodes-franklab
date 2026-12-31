@@ -851,7 +851,7 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'minimax.getH3HighspeedStatus': jobsEndpoint('minimax', 'getH3HighspeedStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
 	'vidu.createVideo': jobsEndpoint('vidu', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Vidu video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'viduq4-preview' }),
 	'vidu.getStatus': jobsEndpoint('vidu', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
-	'muse.createVideo': makeCapabilityEndpoint('muse', 'franklab-muse', 'createVideo', 'POST', '/make/muse/videos', 'Muse video payload (muse-video-2 or muse-video)', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'muse-video-2', responseEnvelope: 'successData' }),
+	'muse.createVideo': makeCapabilityEndpoint('muse', 'franklab-muse', 'createVideo', 'POST', '/make/muse/videos', 'Muse video payload (muse-video or muse-video-2)', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'muse-video', responseEnvelope: 'successData' }),
 	'muse.getStatus': makeCapabilityEndpoint('muse', 'franklab-muse', 'getStatus', 'GET', '/make/muse/videos/:taskId', 'taskId path parameter', { responseEnvelope: 'successData' }),
 	'seedanceExt.createVideo': jobsEndpoint('seedanceExt', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5-flash' }),
 	'seedanceExt.createDraft': jobsEndpoint('seedanceExt', 'createDraft', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance 2.5 draft stage-1 payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5' }),
