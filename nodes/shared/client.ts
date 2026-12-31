@@ -259,6 +259,8 @@ function buildBody(endpoint: EndpointDefinition, input: RequestBody): RequestBod
 			requestPayload.draft = true;
 		} else if (endpoint.endpointId === 'seedanceExt.finalizeDraft') {
 			delete requestPayload.draft;
+		} else if (endpoint.endpointId === 'muse.createVideo' && model === 'muse-video-2') {
+			delete requestPayload.nsfw_check;
 		}
 		const envelope: RequestBody = {
 			model,

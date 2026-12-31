@@ -25,6 +25,23 @@ export const magi2Operations: INodePropertyOptions[] = [
 
 export const magi2Fields: INodeProperties[] = [
 	{
+		displayName: 'Model',
+		name: 'model',
+		type: 'options',
+		noDataExpression: true,
+		default: 'magi-2',
+		description: 'MAGI-2 (540p/720p/1080p) or MAGI-2.5 (1080p, 15k prompt, up to 50 images / 10 videos / 10 audios; input video billed per second)',
+		options: [
+			{ name: 'MAGI-2', value: 'magi-2' },
+			{ name: 'MAGI-2.5', value: 'magi-2.5' },
+		],
+		displayOptions: {
+			show: {
+				operation: ['videoSubmit', 'videoQuote'],
+			},
+		},
+	},
+	{
 		displayName: 'Video Mode',
 		name: 'videoMode',
 		type: 'options',
@@ -78,6 +95,24 @@ export const magi2Fields: INodeProperties[] = [
 		},
 		default: 5,
 		description: 'Whole number of output seconds from 4 to 30 (billed per generated second)',
+		displayOptions: {
+			show: {
+				operation: ['videoSubmit', 'videoQuote'],
+			},
+		},
+	},
+	{
+		displayName: 'Resolution',
+		name: 'resolution',
+		type: 'options',
+		noDataExpression: true,
+		default: '1080p',
+		description: 'Output video resolution: 540p, 720p, or 1080p (first-and-last frame requires 1080p)',
+		options: [
+			{ name: '1080p (Full HD)', value: '1080p' },
+			{ name: '720p (HD)', value: '720p' },
+			{ name: '540p (Economy)', value: '540p' },
+		],
 		displayOptions: {
 			show: {
 				operation: ['videoSubmit', 'videoQuote'],
@@ -148,7 +183,7 @@ export const magi2Fields: INodeProperties[] = [
 		name: 'lastFrameUrl',
 		type: 'string',
 		default: '',
-		description: 'Optional public HTTP(S) image URL (JPG, PNG, or WEBP) used as the ending frame',
+		description: 'Optional public HTTP(S) image URL (JPG, PNG, or WEBP) used as the ending frame (1080p only)',
 		displayOptions: {
 			show: {
 				operation: ['videoSubmit', 'videoQuote'],
@@ -157,14 +192,14 @@ export const magi2Fields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Reference Image URLs (1-10)',
+		displayName: 'Reference Image URLs (1-50)',
 		name: 'imageUrls',
 		type: 'string',
 		typeOptions: {
 			rows: 2,
 		},
 		default: '',
-		description: 'Comma- or newline-separated public HTTP(S) image URLs (JPG, PNG, WEBP; up to 10)',
+		description: 'Comma- or newline-separated public HTTP(S) image URLs (JPG, PNG, WEBP; up to 10 on MAGI-2, up to 50 on MAGI-2.5)',
 		displayOptions: {
 			show: {
 				operation: ['videoSubmit', 'videoQuote'],
@@ -173,14 +208,14 @@ export const magi2Fields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Reference Video URLs (1-5)',
+		displayName: 'Reference Video URLs (1-10)',
 		name: 'videoUrls',
 		type: 'string',
 		typeOptions: {
 			rows: 2,
 		},
 		default: '',
-		description: 'Comma- or newline-separated public HTTP(S) video URLs (MP4, MOV; 1-5 clips, total up to 30s)',
+		description: 'Comma- or newline-separated public HTTP(S) video URLs (MP4, MOV; up to 5 on MAGI-2, up to 10 on MAGI-2.5, total up to 30s; billed per second on MAGI-2.5)',
 		displayOptions: {
 			show: {
 				operation: ['videoSubmit', 'videoQuote'],
@@ -189,14 +224,14 @@ export const magi2Fields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Reference Audio URLs (1-5)',
+		displayName: 'Reference Audio URLs (1-10)',
 		name: 'audioUrls',
 		type: 'string',
 		typeOptions: {
 			rows: 2,
 		},
 		default: '',
-		description: 'Comma- or newline-separated public HTTP(S) audio URLs (MP3, WAV; 1-5 clips, total up to 30s)',
+		description: 'Comma- or newline-separated public HTTP(S) audio URLs (MP3, WAV; up to 5 on MAGI-2, up to 10 on MAGI-2.5, total up to 30s)',
 		displayOptions: {
 			show: {
 				operation: ['videoSubmit', 'videoQuote'],

@@ -148,6 +148,35 @@ export const orkestrResource: FrankLabResourceDefinition = {
 	},
 	fields: [
 	{
+		displayName: "Execution Mode",
+		name: "execution_mode",
+		type: "options",
+		default: "",
+		description: "Optional execution route for Suno (V6) operations",
+		options: [
+			{
+				name: "Direct (Default)",
+				value: ""
+			},
+			{
+				name: "Optima (Economy Pool)",
+				value: "economy_rail"
+			}
+		],
+		displayOptions: {
+			show: {
+				operation: [
+					"generate",
+					"extend",
+					"uploadCover",
+					"lyricsV2",
+					"separateVocals",
+					"convertWav"
+				]
+			}
+		}
+	},
+	{
 		displayName: "Poll Kind",
 		name: "pollKind",
 		type: "options",

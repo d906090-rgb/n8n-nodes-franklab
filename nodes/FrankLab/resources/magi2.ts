@@ -21,7 +21,9 @@ function splitUrlList(raw: string): string[] {
 function buildClosedMagi2Body(
 	operation: string,
 	raw: Record<string, unknown>,
+	model: string,
 	videoMode: string,
+	resolution: string,
 	generateAudio: boolean,
 	seedRaw: string,
 	firstFrameUrl: string,
@@ -36,12 +38,18 @@ function buildClosedMagi2Body(
 			: undefined;
 
 	const request: Record<string, unknown> = existingRequest ?? {};
-	request.model = 'magi-2';
+	const resolvedModel = typeof request.model === 'string' && request.model.trim()
+		? request.model.trim()
+		: (model || 'magi-2');
+	request.model = resolvedModel;
 	const mode = typeof request.video_generation_mode === 'string' && request.video_generation_mode
 		? request.video_generation_mode
 		: videoMode;
 	request.video_generation_mode = mode;
-	request.resolution = '1080p';
+	const resolvedResolution = typeof request.resolution === 'string' && request.resolution.trim()
+		? request.resolution.trim()
+		: (resolution || '1080p');
+	request.resolution = resolvedResolution;
 
 	if (raw.prompt && !request.prompt) request.prompt = raw.prompt;
 	if (raw.duration !== undefined && raw.duration !== '' && request.duration === undefined) {
@@ -112,7 +120,9 @@ async function executeMagi2Item(
 	let payload = raw;
 
 	if (operation === 'videoQuote' || operation === 'videoSubmit') {
+		const model = context.getNodeParameter('model', itemIndex, 'magi-2') as string;
 		const videoMode = context.getNodeParameter('videoMode', itemIndex, 'text_to_video') as string;
+		const resolution = context.getNodeParameter('resolution', itemIndex, '1080p') as string;
 		const generateAudio = context.getNodeParameter('generateAudio', itemIndex, true) as boolean;
 		const seedRaw = context.getNodeParameter('seed', itemIndex, '') as string;
 		const firstFrameUrl = context.getNodeParameter('firstFrameUrl', itemIndex, '') as string;
@@ -124,7 +134,9 @@ async function executeMagi2Item(
 		payload = buildClosedMagi2Body(
 			operation,
 			raw,
+			model,
 			videoMode,
+			resolution,
 			generateAudio,
 			seedRaw,
 			firstFrameUrl,
@@ -133,6 +145,38 @@ async function executeMagi2Item(
 			videoUrlsRaw,
 			audioUrlsRaw,
 		);
+		const reqObj = payload.request as Record<string, unknown> | undefined;
+		if (reqObj && reqObj.model === 'magi-2.5' && reqObj.resolution !== '1080p') {
+			throw new NodeOperationError(
+				context.getNode(),
+				'MAGI-2.5 supports 1080p resolution only',
+				{ itemIndex },
+			);
+		}
+		if (
+			reqObj
+			&& reqObj.model === 'magi-2.5'
+			&& reqObj.video_generation_mode === 'first_frame_image_to_video'
+			&& reqObj.aspect_ratio === '21:9'
+		) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'MAGI-2.5 does not support 21:9 aspect ratio in first_frame_image_to_video mode',
+				{ itemIndex },
+			);
+		}
+		if (
+			reqObj
+			&& reqObj.video_generation_mode === 'first_frame_image_to_video'
+			&& reqObj.last_frame_url
+			&& reqObj.resolution !== '1080p'
+		) {
+			throw new NodeOperationError(
+				context.getNode(),
+				'MAGI-2 first-and-last frame (last_frame_url) requires resolution 1080p',
+				{ itemIndex },
+			);
+		}
 		validateModulePayload('magi2', payload);
 
 		if (operation === 'videoSubmit' && payload.acceptedMaxFranks === undefined) {

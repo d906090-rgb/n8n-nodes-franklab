@@ -193,7 +193,9 @@ function makeCapabilityEndpoint(
 		guard?: string;
 		outputExtractor?: string;
 		costFields?: readonly string[];
-		bodyTransform?: 'wrapOperationPayload';
+		bodyTransform?: 'wrapOperationPayload' | 'mediaExtJobsEnvelope';
+		defaultModel?: string;
+		responseEnvelope?: ResponseEnvelope;
 		queryFields?: readonly string[];
 		idempotencyHeader?: boolean;
 		allowHttpStatuses?: readonly number[];
@@ -210,13 +212,14 @@ function makeCapabilityEndpoint(
 		authHeader: 'X-API-Key',
 		guard: options.guard ?? 'ApiKeyGuard',
 		requestShape,
-		responseEnvelope: 'codeData',
+		responseEnvelope: options.responseEnvelope ?? 'codeData',
 		statusPath: 'data.status',
 		terminalStatuses: TERMINAL_STATUSES,
 		outputExtractor: options.outputExtractor ?? JOB_OUTPUT,
 		costFields: options.costFields ?? COST_FIELDS,
 		redactionFields: API_KEY_REDACTION,
 		bodyTransform: options.bodyTransform,
+		defaultModel: options.defaultModel,
 		queryFields: options.queryFields,
 		idempotencyHeader: options.idempotencyHeader,
 		allowHttpStatuses: options.allowHttpStatuses,
@@ -848,8 +851,8 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'minimax.getH3HighspeedStatus': jobsEndpoint('minimax', 'getH3HighspeedStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
 	'vidu.createVideo': jobsEndpoint('vidu', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Vidu video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'viduq4-preview' }),
 	'vidu.getStatus': jobsEndpoint('vidu', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
-	'muse.createVideo': jobsEndpoint('muse', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Muse video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'muse-video' }),
-	'muse.getStatus': jobsEndpoint('muse', 'getStatus', 'GET', '/franklab/jobs/media-ext/videos/:taskId', 'taskId path parameter'),
+	'muse.createVideo': makeCapabilityEndpoint('muse', 'franklab-muse', 'createVideo', 'POST', '/make/muse/videos', 'Muse video payload (muse-video-2 or muse-video)', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'muse-video-2', responseEnvelope: 'successData' }),
+	'muse.getStatus': makeCapabilityEndpoint('muse', 'franklab-muse', 'getStatus', 'GET', '/make/muse/videos/:taskId', 'taskId path parameter', { responseEnvelope: 'successData' }),
 	'seedanceExt.createVideo': jobsEndpoint('seedanceExt', 'createVideo', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance video payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5-flash' }),
 	'seedanceExt.createDraft': jobsEndpoint('seedanceExt', 'createDraft', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance 2.5 draft stage-1 payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5' }),
 	'seedanceExt.finalizeDraft': jobsEndpoint('seedanceExt', 'finalizeDraft', 'POST', '/franklab/jobs/media-ext/videos', 'Extended Seedance 2.5 draft stage-2 finalize payload', { bodyTransform: 'mediaExtJobsEnvelope', defaultModel: 'seedance-2-5' }),
@@ -1030,7 +1033,7 @@ export const ENDPOINT_REGISTRY: Record<string, EndpointDefinition> = {
 	'flux.imageAvailability': jobsEndpoint('flux', 'imageAvailability', 'GET', '/franklab/jobs/bfl/images/availability', 'BFL image availability probe', { costFields: [], routeFamily: 'franklab-flux' }),
 	'flux.imageStatus': jobsEndpoint('flux', 'imageStatus', 'GET', '/franklab/jobs/bfl/images/:taskId', 'taskId UUID path parameter', { routeFamily: 'franklab-flux' }),
 
-	// MAGI-2 — 1080p video generation with synchronized audio (4-30s, 3 modes).
+	// MAGI-2 — 540p/720p/1080p video generation with synchronized audio (4-30s, 3 modes).
 	'magi2.videoQuote': jobsEndpoint('magi2', 'videoQuote', 'POST', '/franklab/jobs/magi2/videos/quote', 'closed { request } MAGI-2 video quote payload', { costFields: [], routeFamily: 'franklab-magi2' }),
 	'magi2.videoSubmit': jobsEndpoint('magi2', 'videoSubmit', 'POST', '/franklab/jobs/magi2/videos', 'closed { request, idempotencyKey, acceptedMaxFranks } MAGI-2 video submit payload', { routeFamily: 'franklab-magi2' }),
 	'magi2.videoAvailability': jobsEndpoint('magi2', 'videoAvailability', 'GET', '/franklab/jobs/magi2/videos/availability', 'MAGI-2 video availability probe', { costFields: [], routeFamily: 'franklab-magi2' }),

@@ -52,6 +52,10 @@ export const hotCoffeResource: FrankLabResourceDefinition = {
 			{
 				name: "Economy Pool (Draft)",
 				value: "economy_rail"
+			},
+			{
+				name: "Lite Pool (Extended Draft)",
+				value: "economy_rail_ext"
 			}
 		],
 		displayOptions: {

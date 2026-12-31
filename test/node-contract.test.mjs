@@ -7,6 +7,8 @@ const { NodeApiError } = require('n8n-workflow');
 
 const { buildPayload } = await import('../dist/nodes/shared/node-utils.js');
 const { FrankLab } = await import('../dist/nodes/FrankLab/FrankLab.node.js');
+const { getEndpoint } = await import('../dist/nodes/shared/registry.js');
+const { createFrankLabClient } = await import('../dist/nodes/shared/client.js');
 
 function stubContext(params) {
 	return {
@@ -745,13 +747,38 @@ test('economy_rail execution_mode scopes strictly to covered /v1 operations, str
 	const execProps = props.filter((p) => p.name === 'execution_mode');
 	for (const execProp of execProps) {
 		const res = execProp.displayOptions?.show?.resource?.[0];
-		if (['jupiter', 'mars', 'saturn', 'hotCoffe'].includes(res)) {
+		if (['hotCoffe', 'moon'].includes(res)) {
+			assert.deepEqual(
+				execProp.options.map((o) => o.value),
+				['', 'economy_rail', 'economy_rail_ext'],
+			);
+		} else if (['jupiter', 'mars', 'saturn', 'alibaba', 'minimax', 'omni'].includes(res)) {
 			assert.deepEqual(
 				execProp.options.map((o) => o.value),
 				['', 'economy_rail'],
 			);
+		} else if (res === 'x') {
+			assert.deepEqual(
+				execProp.options.map((o) => o.value),
+				['', 'economy_rail', 'supergrok', 'xai_api'],
+			);
 		}
 	}
+	assert.throws(
+		() =>
+			buildPayload(
+				stubContext({
+					operationMode: 'video_extend',
+					modelVariant: 'seedance_2_0',
+					prompt: 'extend clip',
+					execution_mode: 'economy_rail_ext',
+				}),
+				0,
+				'hotCoffe',
+				'createVideo',
+			),
+		/video_extend is not supported on economy_rail/,
+	);
 	const omniModelName = props.find(
 		(p) => p.name === 'model_name' && p.displayOptions?.show?.resource?.[0] === 'jupiter',
 	);
@@ -761,8 +788,11 @@ test('economy_rail execution_mode scopes strictly to covered /v1 operations, str
 	assert.deepEqual(byResource.mars, ['textToVideo', 'imageToVideo']);
 	assert.deepEqual(byResource.saturn, ['video', 'turboTextToVideo', 'turboImageToVideo']);
 	assert.deepEqual(byResource.hotCoffe, ['createVideo']);
-	assert.equal(byResource.omni, undefined);
-	assert.equal(byResource.moon, undefined);
+	assert.deepEqual(byResource.alibaba, ['generateVideo']);
+	assert.deepEqual(byResource.minimax, ['createVideo']);
+	assert.deepEqual(byResource.moon, ['createVideo']);
+	assert.deepEqual(byResource.omni, ['createVideo']);
+	assert.deepEqual(byResource.x, ['imagineVideo']);
 });
 
 
@@ -1052,6 +1082,81 @@ test('magi2 builds canonical payloads for all 3 modes, preserves seed 0, auto-qu
 				}),
 			),
 		/Local media URLs are not allowed/,
+	);
+
+	calls.length = 0;
+	await node.execute.call(
+		makeContext({
+			resource: 'magi2',
+			operation: 'videoQuote',
+			videoMode: 'text_to_video',
+			resolution: '540p',
+			prompt: 'Fast economy preview',
+			duration: 5,
+		}),
+	);
+	assert.equal(calls[0].body.request.resolution, '540p');
+
+	await assert.rejects(
+		() =>
+			node.execute.call(
+				makeContext({
+					resource: 'magi2',
+					operation: 'videoQuote',
+					videoMode: 'first_frame_image_to_video',
+					resolution: '720p',
+					prompt: 'Last frame requires 1080p',
+					firstFrameUrl: 'https://cdn.example.com/first.jpg',
+					lastFrameUrl: 'https://cdn.example.com/last.jpg',
+				}),
+			),
+		/1080p/,
+	);
+
+	calls.length = 0;
+	await node.execute.call(
+		makeContext({
+			resource: 'magi2',
+			operation: 'videoQuote',
+			model: 'magi-2.5',
+			videoMode: 'text_to_video',
+			resolution: '1080p',
+			prompt: 'MAGI-2.5 1080p test',
+			duration: 5,
+		}),
+	);
+	assert.equal(calls[0].body.request.model, 'magi-2.5');
+
+	await assert.rejects(
+		() =>
+			node.execute.call(
+				makeContext({
+					resource: 'magi2',
+					operation: 'videoQuote',
+					model: 'magi-2.5',
+					videoMode: 'text_to_video',
+					resolution: '720p',
+					prompt: 'MAGI-2.5 rejects 720p',
+				}),
+			),
+		/1080p/,
+	);
+
+	await assert.rejects(
+		() =>
+			node.execute.call(
+				makeContext({
+					resource: 'magi2',
+					operation: 'videoQuote',
+					model: 'magi-2.5',
+					videoMode: 'first_frame_image_to_video',
+					resolution: '1080p',
+					aspect_ratio: '21:9',
+					prompt: 'MAGI-2.5 rejects 21:9 in first-frame mode',
+					firstFrameUrl: 'https://cdn.example.com/first.jpg',
+				}),
+			),
+		/21:9/,
 	);
 });
 
@@ -1525,6 +1630,65 @@ test('social publish forwards articleTitle and articleCategories for hybrid rail
 	assert.equal(slackPayload.platform, 'slack');
 	assert.equal(slackPayload.caption, 'Deployment complete');
 	assert.equal(slackPayload.media, undefined);
+});
+
+test('social resource supports X (Twitter) as the 23rd platform', () => {
+	const twitterPayload = buildPayload(
+		stubContext({
+			platform: 'twitter',
+			caption: 'Shipping v0.11.0',
+		}),
+		0,
+		'social',
+		'publish',
+	);
+	assert.equal(twitterPayload.platform, 'twitter');
+	assert.equal(twitterPayload.caption, 'Shipping v0.11.0');
+});
+
+test('muse resource routes via /make/muse/videos, defaults to muse-video-2, and omits nsfw_check on muse-video-2', async () => {
+	const createEp = getEndpoint('muse.createVideo');
+	const statusEp = getEndpoint('muse.getStatus');
+	assert.equal(createEp.path, '/make/muse/videos');
+	assert.equal(createEp.defaultModel, 'muse-video-2');
+	assert.equal(statusEp.path, '/make/muse/videos/:taskId');
+
+	const captured = [];
+	const client = createFrankLabClient({
+		apiKey: 'fl_test_key',
+		baseUrl: 'https://apergrex.ru/franklab/api',
+		fetch: async (url, init) => {
+			captured.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+			return {
+				ok: true,
+				status: 202,
+				headers: new Headers({ 'content-type': 'application/json' }),
+				json: async () => ({ success: true, data: { taskId: 'FL-MUSE-2', status: 'queued' } }),
+				text: async () => JSON.stringify({ success: true, data: { taskId: 'FL-MUSE-2', status: 'queued' } }),
+			};
+		},
+	});
+
+	await client.request('muse.createVideo', {
+		model: 'muse-video-2',
+		prompt: 'Waves at sunset',
+		duration: 8,
+		aspect_ratio: '16:9',
+		nsfw_check: true,
+	});
+	await client.request('muse.createVideo', {
+		model: 'muse-video',
+		prompt: 'Legacy waves',
+		duration: 5,
+		aspect_ratio: '16:9',
+		nsfw_check: false,
+	});
+
+	assert.equal(captured[0].url, 'https://apergrex.ru/franklab/api/make/muse/videos');
+	assert.equal(captured[0].body.model, 'muse-video-2');
+	assert.equal(captured[0].body.request.nsfw_check, undefined);
+	assert.equal(captured[1].body.model, 'muse-video');
+	assert.equal(captured[1].body.request.nsfw_check, false);
 });
 
 
