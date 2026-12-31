@@ -1646,11 +1646,11 @@ test('social resource supports X (Twitter) as the 23rd platform', () => {
 	assert.equal(twitterPayload.caption, 'Shipping v0.11.0');
 });
 
-test('muse resource routes via /make/muse/videos, defaults to muse-video-2, and omits nsfw_check on muse-video-2', async () => {
+test('muse resource routes via /make/muse/videos, defaults to muse-video for v1 compatibility, and omits nsfw_check on muse-video-2', async () => {
 	const createEp = getEndpoint('muse.createVideo');
 	const statusEp = getEndpoint('muse.getStatus');
 	assert.equal(createEp.path, '/make/muse/videos');
-	assert.equal(createEp.defaultModel, 'muse-video-2');
+	assert.equal(createEp.defaultModel, 'muse-video');
 	assert.equal(statusEp.path, '/make/muse/videos/:taskId');
 
 	const captured = [];

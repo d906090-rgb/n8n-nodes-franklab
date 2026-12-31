@@ -281,7 +281,7 @@ test('Extended image and video endpoints register with Bearer jobs routes and ar
 	assert.equal(registry.getEndpoint('jupiter.getMediaExtImageStatus').path, '/franklab/jobs/media-ext/images/:taskId');
 	assert.equal(registry.getEndpoint('vidu.createVideo').path, '/franklab/jobs/media-ext/videos');
 	assert.equal(registry.getEndpoint('muse.createVideo').path, '/make/muse/videos');
-	assert.equal(registry.getEndpoint('muse.createVideo').defaultModel, 'muse-video-2');
+	assert.equal(registry.getEndpoint('muse.createVideo').defaultModel, 'muse-video');
 	assert.equal(registry.getEndpoint('muse.getStatus').path, '/make/muse/videos/:taskId');
 	assert.equal(registry.getEndpoint('seedanceExt.createDraft').defaultModel, 'seedance-2-5');
 	assert.equal(registry.getEndpoint('veoLite.createVideo').defaultModel, 'veo3.1-lite');

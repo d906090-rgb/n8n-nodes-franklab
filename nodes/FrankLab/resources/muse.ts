@@ -22,10 +22,10 @@ export const museResource: FrankLabResourceDefinition = {
 			name: 'model',
 			type: 'options',
 			noDataExpression: true,
-			default: 'muse-video-2',
+			default: 'muse-video',
 			options: [
+				{ name: 'Muse Video (3-15s)', value: 'muse-video', action: 'Use Muse Video' },
 				{ name: 'Muse Video 2 (720p, 4-30s)', value: 'muse-video-2', action: 'Use Muse Video 2' },
-				{ name: 'Muse Video (Legacy, 3-15s)', value: 'muse-video', action: 'Use legacy Muse Video' },
 			],
 			displayOptions: { show: { operation: ['createVideo'] } },
 		},
